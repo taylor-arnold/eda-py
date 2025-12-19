@@ -1,0 +1,386 @@
+# Notes {#sec-ch23}
+
+In this final chapter, we provide a list of the key functions that have been
+introduced throughout the book, with a particular focus on the general-purpose
+methods in the first two sections. We strongly recommend first using these notes
+when referencing a specific operation rather than the original text. The latter
+is designed for reading, whereas this is designed for quick reference and 
+reduces the need to jump around across many different pages.
+
+In the notes below we use the term `df` and `df_r` to be two dataframes loaded
+into python. The terms `col1`, `col2`, and `col3` are column names; when quotes
+are needed these are always added in the reference code. The values `<i64>`,
+`<f64>`, and `<str>` refer to integers, floats, and strings respectively.
+These are sometimes used multiple times in the same example; this does not
+indicate that they need to be the same number. 
+
+Note that the examples often only give the core code that would need to be
+included within data frame verbs or visualization pipelines. A few complete
+examples are given to indicate how this should be formated and where it should go.
+When feasable, we have added comments after the `#` sign to gloss what the code
+does. These notes should not be included in your own code.
+
+## Setup
+
+This is the standard setup code that we use to load the data science stack of
+modules used throughout the text.
+
+```{python}
+import numpy as np
+import polars as pl
+import sklearn
+import statsmodels.formula.api as smf
+import torch
+
+from dsst import Path
+from mizani.breaks import breaks_width
+from plotnine import *
+from polars import col as c
+
+theme_set(theme_minimal())
+```
+
+Individual libraries are sometimes added when we need to work with specific kinds
+of data.
+
+## Loading and Saving Data
+
+Here is the standard way of loading a CSV dataset into Python and saving it as
+a data frame called `df`.
+
+```{python}
+#|eval: false
+df = pl.read_csv("data/hans_roslin.csv")
+df
+```
+
+If you have messy data from another source, this is a helpful one-line of code
+that sanitises the column names. We usually will not need this for the datasets
+in this book, but it is very helpful to have when working on data from other 
+sources.
+
+```{python}
+#|eval: false
+df = df.rename(lambda c: c.lower().replace_all(r"[^a-z0-9_]", ""))
+```
+
+Finally, to write the output as a CSV file, use the following code:
+
+```{python}
+#|eval: false
+df.write_csv("output_name.csv")
+```
+
+Other input and output formats can be found in the Polars documentation.
+
+## Transforming Data
+
+These methods return a subset of the rows from the original dataset:
+
+```{python}
+#| eval: false
+.head(n=<i64>)          # take the first n rows from the top
+.tail(n=<i64>)          # take the last n rows from the bottom
+.sample(n=<i64>)        # take a random selection of n rows
+.sample(fraction=<f64>) # take a random selection of frac proportion of rows
+.drop_nulls()           # remove any rows that have missing data
+.drop_nans()            # remove any rows that have invalid numbers
+```
+
+The `.filter` method allows for selecting rows based on one or more
+conditions:
+
+```{python}
+#| eval: false
+.filter(c.col1 > 0.1)        # select rows where col1 is bigger than 0.1 
+.filter(c["col1"] > 0.1)     # select rows where col1 is bigger than 0.1
+.filter(c.col1.is_in(["A", "B"]))   # select rows if col1 is "A" or "B"
+.filter(~c.col1.is_in(["A", "B"]))  # select rows if col1 is neither "A" nor "B"
+```
+
+These sort the rows of the dataset without changing their contents:
+
+```{python}
+#|eval: false
+.sort(c.col1)            # sort in ascending order by col1
+.sort(c.col1, c.col2)    # sort in ascending order by col1; break ties with col2
+.sort(c.col1, descending=True)  # sort in descending order by col1
+```
+
+The `.with_columns` method allows for creating or modifying one or more columns.
+
+```{python}
+#| eval: false
+.with_columns(
+    new = c.col1 + c.col2,     # create a new column as sum of col1 and col2
+    new2 = c.col3.sqrt(),      # create a new column from square root of col1
+)
+```
+
+The `.over` method on a column allows us to group by a column when creating or
+modifying another column.
+
+```{python}
+#| eval: false
+.with_columns(
+    new = c.col1 - c.col1.over("col2").min(),  # diff to smallest value in group
+    new = c.col1 - c.col1.over("col2").shift(-1) # rolling difference by group
+)
+```
+
+There is a special `pl.when` function that allows for using conditional statements
+when creating or modifying a column.
+
+```{python}
+#| eval: false
+.with_columns(
+    new = pl.when(c.col1 > 0).then(c.col1).otherwise(0)
+)
+```
+
+There is also a special method called `cast` that converts data between different
+types. This is most useful for converting strings into numbers after string
+processing.
+
+```{python}
+#| eval: false
+c.col1.cast(pl.Int64)
+c.col1.cast(pl.Float64)
+```
+
+We can also group by one or more columns and then compute one or more
+aggregations of the columns (or transformations of them). Here are some of the
+most common aggregations that are used.
+
+```{python}
+#| eval: false
+.group_by(c.col1, c.col2)
+.agg(
+    col1_mean = c.col1.mean(),          # compute the average of col1
+    col1_median = c.col1.median(),      # compute the median of col1
+    col1_q25 = c.col1.quantile(<f64>),  # compute a quantile of col1
+    col1_1st = c.col1.first(),          # get the first value of col1
+    n = pl.len()                        # special function for number of rows 
+)
+```
+
+## Restructuring Data
+
+To join on one or more keys between two tables, we can use the `.join`
+method. There are several options that control how it works, most of which
+can be combined with one another in various ways
+
+```{python}
+#| eval: false
+.join(df_r, on="col1", how="left")             # left join on col1
+.join(df_r, on=["col1", "col2"], how="left")   # left join on col1 and col2
+.join(df_r, left_on="col1", right_on="col2" how="left") # join on col1 == col2
+
+.join(df_r, on="col1", how="right")            # right join on col1
+.join(df_r, on="col1", how="inner")            # inner join on col1
+.join(df_r, on="col1", how="full")             # full join on col1
+.join(df_r, on="col1", how="cross")            # cross join on col1
+.join(df_r, on="col1", how="semi")             # semi join on col1
+.join(df_r, on="col1", how="anti")             # anti join on col1
+```
+
+More complex joins can use the `.join_where` method.
+
+```{python}
+#| eval: false
+.join_where(df_r, c.col1 > c.col2)   # all combinations where col1 > col2
+.join_where(                
+    df_r, c.col1 > c.col2_right      # append suffix if col2 is in both tables 
+)   
+```
+
+We can make a table longer using the `.melt` method.
+
+```{python}
+#| eval: false
+.melt(
+    id_vars="col1",
+    value_vars=["col2", "col3"],
+    variable_name="variable",
+    value_name="value"
+)
+```
+
+Or make it wider using the `.pivot` method.
+
+```{python}
+#| eval: false
+.pivot(
+    values="col1",
+    index="col2",
+    columns="col3",
+)
+```
+
+## Visualization
+
+Here is an example of a simple scatter plot of two columns from the dataframe
+`df` with all of the default set as-is.
+
+```{python}
+#|eval: false
+(
+    df
+    .to_ggplot(aes(x="col1", y="col2"))
+    + geom_point()
+)
+```
+
+Geometries can be modified by adding optional aesthetics such as color and size
+or an alternative dataframe `df_r`. Any or all of these can be added and mixed
+with different geometries.
+
+```{python}
+#|eval: false
++ geom_point(aes(color="col3"), size=<i64>, data=df_r.to_pandas())
+```
+
+Here are some of the most common geometries that were introduced in the text
+along with their additional required aesthetics beyond `x` and `y`. The second
+set at the bottom have statistics applied before creating the plot.
+
+```{python}
+#|eval: false
++ geom_col()
++ geom_line()
++ geom_path()
++ geom_barplot()
++ geom_violin()
++ geom_text(aes(label="col3"))
++ geom_segment(aes(xend="col3", xend="col4"))
+
++ geom_smooth(method="lm", se=False)
++ geom_boxplot()
++ geom_bar()
++ geom_histogram(binwidth=<f64>, boundary=<f64>)   # has no y-aesthetic
++ geom_histogram(bins=<i64>)                       # has no y-aesthetic
++ geom_density(adjust=<f64>)                       # has no y-aesthetic
+```
+
+Scales can be added to the plot to control how visual elements are mapped from
+the specific values in the data. See the full examples in Chapter 3 for how to
+further customize these.
+
+```{python}
+#|eval: false
++ scale_color_cmap()            # continuous color-blind friendly colors
++ scale_color_cmap_d()          # discrete color-blind friendly colors
++ scale_fill_cmap()             # continuous color-blind friendly colors
++ scale_fill_cmap_d()           # discrete color-blind friendly colors
++ scale_size_area(max_size=<f64>)  # makes zero size correspond to zero value
++ scale_x_log10()               # set a log-scale for the x-axis
++ scale_y_log10()               # set a log-scale for the y-axis
++ scale_x_continuous(limits=[<f64>, <f64>])   # set range of the x axis
++ scale_y_continuous(limits=[<f64>, <f64>])   # set range of the y axis
+```
+
+We can also add labels, facets, and coordinate systems to further modify the
+look of the plot.
+
+```{python}
+#|eval: false
++ labs(
+    title="Main title",
+    subtitle="Subtitle",
+    caption="Label at the bottom",
+    x="x-axis label",
+    y="y-axis label",
+    color="color legend title"
+)
+
+
++ facet_wrap("col1")
++ facet_grid("col1", "col2")
+
++ coord_flip()
+```
+
+Consult the full [plotnine documentation](https://plotnine.org/reference/) for
+the complete set of possible elements and options that can be used to create
+rich data visualizations in Python.
+
+## Strings
+
+There are many different string operations supplied by polars that allow us to
+work with the content of the values within a string column. Many of these allow
+us to search for patterns of strings using regular expressions. In the examples
+below `<pattern>` describes a regular expression (described at the end of the
+section). Set `literal=False` to treat the search string as a literal value.
+
+The method `contains` can be used inside of a `.filter()` method to select
+rows in a dataset.
+
+```{python}
+#| eval: false
+c.col1.str.contains("<pattern>")
+```
+
+The `.join` function can be used within an aggregation to combine the values of
+a string column with a seperator value. It is often useful to use `.unique()` 
+and/or `.sort()` before doing the joining.
+
+```{python}
+#| eval: false
+c.col1.str.join("<str>")
+```
+
+All of the other string functions are used inside of `with_columns` to create or
+modify a column in the data. These are the functions that we use throughout the
+text, with notes for those that may not be clear from the context. They are
+grouped by the kind of data they return: the first set return a new string, the
+second an integer, and the final one a list. 
+
+```{python}
+#| eval: false
+c.col1.str.extract("<pattern>")
+c.col1.str.extract("<pattern>", <i64>)   # extract group number <i64>
+c.col1.str.extract_all("<pattern>")
+c.col1.str.replace("<pattern>", "<str>")
+c.col1.str.replace_all("<pattern>", "<str>")
+c.col1.str.slice(<i64>, <i64>)   # substring from the first index to the last
+c.col1.str.strip_chars()         # removes leading and trailing whitespace
+c.col1.str.to_lowercase()
+c.col1.str.to_uppercase()
+c.col1.str.to_titlecase()
+
+c.col1.str.count_matches("<pattern>")
+c.col1.str.find("<pattern>")             # returns starting index of pattern
+c.col1.str.len_chars()
+
+c.col1.str.split("<str>")  # split by <str> into a list; use with .explode()
+```
+
+The polars library uses Rust-based regular expressions. The full documentation
+can be found on the
+[regex syntax](https://docs.rs/regex/latest/regex/#syntax) page. Here are examples
+of some of the most common patterns:
+
+- `.` any character except new line
+- `[0-9]` any digit
+- `[...]` (where ... is another expression) one element from `...`
+- `(...)` (where ... is another expression) captures the value of `...`
+- `x*` zero or more values of x
+- `x+` one or more values of x
+- `^` start of a line
+- `$` end of a line
+- `\w` any word character
+- `\W` any non-word character
+- `\s` any whitespace
+- `\W` any non-whitespace
+- `\p{Greek}` a Unicode character class; here "Greek"
+
+Note that starting a string with the letter "r" (i.e., `r"\d+"`) makes a literal
+string that avoids treating the slash as an escape character. It is commonly used
+for regular expressions to make the code easier to read. It is, however, only the
+creation of the string that is different. There is no magical marker that this has
+been created as a regular expression.
+
+
+
+
+

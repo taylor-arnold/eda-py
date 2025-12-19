@@ -1,0 +1,6 @@
+# Image Data {#sec-ch20}
+
+```{python}
+#| include: false
+
+```

@@ -1,0 +1,6 @@
+# Spatial Data {#sec-ch19}
+
+```{python}
+#| include: false
+
+```

@@ -1,0 +1,2331 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Taylor Arnold">
+
+<title>4&nbsp; EDA III: Restructuring Data – Exploratory Data Analysis in Python</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./05_collect.html" rel="next">
+<link href="./03_graphics.html" rel="prev">
+<link href="./owl_explore.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-25064e4154141e7ea34817c6f1220590.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_intro.html">Part I: Core</a></li><li class="breadcrumb-item"><a href="./04_combine.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">EDA III: Restructuring Data</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Exploratory Data Analysis in Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/taylor-arnold/eda-py" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part I: Core</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_modify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">EDA I: Organizing Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_graphics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">EDA II: Visualizing Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_combine.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">EDA III: Restructuring Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_collect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">EDA IV: Collecting Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part II: Programming</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_strings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Strings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_objects.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Python Objects</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_control.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Control Flow</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_jsonxml.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">JSON + XML</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_api.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">APIs</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part III: Models</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_supervised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Supervised Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_unsupervised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Unsupervised Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_deeplearning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">Deep Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_transformers.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Transformers</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part IV: Applications</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_textual_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Textual Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_network_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Network Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_temporal_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Temporal Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_spatial_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Spatial Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20_image_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Image Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_audio_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Audio Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22_movingimage_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Moving Images</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V: Notes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./23_notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">23</span>&nbsp; <span class="chapter-title">Notes</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">4.1</span> Introduction</a></li>
+  <li><a href="#primary-and-foreign-keys" id="toc-primary-and-foreign-keys" class="nav-link" data-scroll-target="#primary-and-foreign-keys"><span class="header-section-number">4.2</span> Primary and Foreign Keys</a></li>
+  <li><a href="#joining-by-relation" id="toc-joining-by-relation" class="nav-link" data-scroll-target="#joining-by-relation"><span class="header-section-number">4.3</span> Joining by Relation</a></li>
+  <li><a href="#join-examples" id="toc-join-examples" class="nav-link" data-scroll-target="#join-examples"><span class="header-section-number">4.4</span> Join Examples</a></li>
+  <li><a href="#conditional-joins" id="toc-conditional-joins" class="nav-link" data-scroll-target="#conditional-joins"><span class="header-section-number">4.5</span> Conditional Joins</a></li>
+  <li><a href="#units-of-observation" id="toc-units-of-observation" class="nav-link" data-scroll-target="#units-of-observation"><span class="header-section-number">4.6</span> Units of Observation</a></li>
+  <li><a href="#pivot-and-unpivot" id="toc-pivot-and-unpivot" class="nav-link" data-scroll-target="#pivot-and-unpivot"><span class="header-section-number">4.7</span> Pivot and Unpivot</a></li>
+  <li><a href="#expand-list-columns" id="toc-expand-list-columns" class="nav-link" data-scroll-target="#expand-list-columns"><span class="header-section-number">4.8</span> Expand List Columns</a></li>
+  <li><a href="#coming-from-r-or-pandas" id="toc-coming-from-r-or-pandas" class="nav-link" data-scroll-target="#coming-from-r-or-pandas"><span class="header-section-number">4.9</span> Coming from R or Pandas</a></li>
+  <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01_intro.html">Part I: Core</a></li><li class="breadcrumb-item"><a href="./04_combine.html"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">EDA III: Restructuring Data</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-ch04" class="quarto-section-identifier"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">EDA III: Restructuring Data</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="introduction" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="introduction"><span class="header-section-number">4.1</span> Introduction</h2>
+<p>In Chapter 2, we learned how to use data operations to modify a dataset within Python. These modifications included taking a subset of a DataFrame, such as filtering to a subset of the rows or selecting a reduced set of columns. We saw how to add new columns and how to rearrange the rows of a dataset by sorting by one or more of the columns. We also investigated ways of grouping and summarizing our data, to create an entirely new set of summary statistics that aggregate the original dataset at different levels of granularity. Along the way, we saw how these modifications can help create more informative data visualizations, particularly when there is too much data to label every row as a point on a single plot. In this chapter, we will continue to see how to modify data using increasingly advanced techniques. To start, we will investigate how to combine information from two different data tables. Then, we proceed to data pivots, a relatively complex but powerful method for modifying data. We start as always by loading the modules and data.</p>
+<div id="6c0b8104" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> sklearn</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> statsmodels.formula.api <span class="im">as</span> smf</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> torch</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> dsst <span class="im">import</span> Path</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> mizani.breaks <span class="im">import</span> breaks_width</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> plotnine <span class="im">import</span> <span class="op">*</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> polars <span class="im">import</span> col <span class="im">as</span> c</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>theme_set(theme_minimal())</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>cities <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa.csv"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>cities_sml <span class="op">=</span> cities.select(<span class="st">"name"</span>, <span class="st">"geoid"</span>, <span class="st">"pop"</span>, <span class="st">"density"</span>)</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>food_prices <span class="op">=</span> pl.read_csv(<span class="st">"data/food_prices.csv"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Notice that all of the methods we need here are already available in polars.</p>
+</section>
+<section id="primary-and-foreign-keys" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="primary-and-foreign-keys"><span class="header-section-number">4.2</span> Primary and Foreign Keys</h2>
+<p>Primary keys are the core concepts that we need to be able to understand how to combine two datasets in Python. A <em>primary key</em> consists of one or more columns that can uniquely and minimally identify a row of data. For example, in our <code>cities</code> dataset the column <code>geoid</code> is a primary key. The column <code>name</code> might appear to be a primary key, but there are some duplicates, with several CBSA regions having the same (short) name.</p>
+<p>In database theory a disctinction is made between <em>candidate keys</em> (any set of one or more columns that could serve as a primary key) and the specific primary key choosen for a table. This distinction is less applicable to data science work, where we will use the term primary key to refer to any possible way of identifying a row in our dataset.</p>
+<p>A <em>foreign key</em> is a primary key for one table that is contained on another table. For example, we might have a dataset of customers, with one column indicating to <code>geoid</code> of the city in which they live. The primary way we will join together multiple tables is by associating the primary key in one table with the matching foreign in another. Notice that the difference between primary and foreign is the table that we are referencing, not the information itself. The <code>geoid</code> is both a primary key (on the cities dataset) and a foreign key (on the dataset of customers). The connection between these two tables is called a <em>relation</em>. This is where we get the name <em>relational database</em>.</p>
+</section>
+<section id="joining-by-relation" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="joining-by-relation"><span class="header-section-number">4.3</span> Joining by Relation</h2>
+<p>We will start with an abstract example before turning to a specific example with actual datasets in Python. Assume that we have two tables called <code>table_one</code> and <code>table_two</code>. The column <code>key_col</code> is present in both tables. It is a primary key in <code>table_two</code> and a foreign key in <code>table_one</code>. This means that it has a single unique row associated with it in the second table but possibly many different instances in table one.</p>
+<p>In order to join the information in these two tables, we use the <code>.join()</code> method of the table containing the foreign key. The argument include the second dataset as well as the name of the key that we use to combine the tables.</p>
+<div id="237fd8be" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    table_one</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    .join(table_two, on<span class="op">=</span><span class="st">"key_col"</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Assuming our data is correctly organized, the output will be a dataset with the same number of rows in <code>table_one</code> where the first set of column will also match <code>table_one</code>. Following these original columns will be a version of all of the columns in <code>table_two</code> corresponding to the matching values of our key.</p>
+<p>Often, some of the values in <code>table_one</code> will not have a matching value in <code>table_two</code>. When that is the case, the default is to remove rows that do not match. This is called an <em>inner join</em>. An alternative is to fill the missing columns with <code>null</code> values, which results in a <em>left join</em>. We can indicate this to Python as follows:</p>
+<div id="10385ccf" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    table_one</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    .join(table_two, on<span class="op">=</span><span class="st">"key_col"</span>, how<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>There are several other modifications that we will see with the basic syntax. For example, if our key has multiple columns we can pass a list to <code>on</code> instead of a single value. If the key has different names in the two tables (which is often the case), we can describe these with <code>left_on</code> (first table) and <code>right_on</code> (second table). The terminology of left versus right is quite literal in our code: the left table name is to the left of the right table name.</p>
+<p>Note that Python will gladly let you join on any set of columns that match between the two tables. The results can be surprising, and possibly very large, if we are not sure that the join column(s) are a primary key in one of the tables. Avoid doing joins that do not following the pattern here (foreign key in the left table and primary key in the right table).</p>
+</section>
+<section id="join-examples" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="join-examples"><span class="header-section-number">4.4</span> Join Examples</h2>
+<p>The code outline in the previous section should make more sense as we see some examples with actual datasets. To do this, we need to load multiple datasets that we can use to join together. To start, we’ll create a smaller version of the cities dataset. Remember that the Core-Based Statistical Areas data is census data from the American Communities Survey aggregated to economic centers, rather than political divisions. We will make a smaller version of the CBSA dataset called <code>cbsa_sml</code> (same number of rows but only a subset of the columns) to make the subsequent output easier to read.</p>
+<div id="2698215c" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cities <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa.csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cities_sml <span class="op">=</span> cities.select(<span class="st">'name'</span>, <span class="st">'geoid'</span>, <span class="st">'pop'</span>, <span class="st">'density'</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>cities_sml</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="3">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (934, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">density</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>i64</th>
+<th>f64</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+</tr>
+<tr class="even">
+<td>"Los Angeles"</td>
+<td>31080</td>
+<td>13.202558</td>
+<td>1040.647281</td>
+</tr>
+<tr class="odd">
+<td>"Chicago"</td>
+<td>16980</td>
+<td>9.607711</td>
+<td>508.629406</td>
+</tr>
+<tr class="even">
+<td>"Dallas"</td>
+<td>19100</td>
+<td>7.54334</td>
+<td>323.181404</td>
+</tr>
+<tr class="odd">
+<td>"Houston"</td>
+<td>26420</td>
+<td>7.048954</td>
+<td>316.543514</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>"Zapata"</td>
+<td>49820</td>
+<td>0.013945</td>
+<td>5.081383</td>
+</tr>
+<tr class="even">
+<td>"Ketchikan"</td>
+<td>28540</td>
+<td>0.013939</td>
+<td>1.046556</td>
+</tr>
+<tr class="odd">
+<td>"Craig"</td>
+<td>18780</td>
+<td>0.01324</td>
+<td>1.077471</td>
+</tr>
+<tr class="even">
+<td>"Vernon"</td>
+<td>46900</td>
+<td>0.012887</td>
+<td>5.086411</td>
+</tr>
+<tr class="odd">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Each city region can cross over state boundaries. In the code block below, we will read into Python a table that indicates which state(s) every region overlaps, and the proportion (in terms of population) that each region overlaps into a given state. The table lists a unique identifier for the city, the two-letter state code, and the proportion (a number from 0 to 1) of people living in the region that are residents in the given state.</p>
+<div id="64c2fbee" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>lookup <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa_to_state.csv"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>lookup</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (996, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">state</th>
+<th data-quarto-table-cell-role="th">prop</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>str</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>35620</td>
+<td>"NY"</td>
+<td>0.648327</td>
+</tr>
+<tr class="even">
+<td>35620</td>
+<td>"NJ"</td>
+<td>0.34864</td>
+</tr>
+<tr class="odd">
+<td>35620</td>
+<td>"PA"</td>
+<td>0.003032</td>
+</tr>
+<tr class="even">
+<td>31080</td>
+<td>"CA"</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>16980</td>
+<td>"IL"</td>
+<td>0.906591</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>49820</td>
+<td>"TX"</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>28540</td>
+<td>"AK"</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>18780</td>
+<td>"CO"</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>46900</td>
+<td>"TX"</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>29500</td>
+<td>"TX"</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>This dataset has <code>geoid</code> column that is a primary key in the <code>cities</code> dataset, and therefore this is a foreign key in the <code>lookup</code> table. Let’s use the syntax from the previous section to join these two. Note that the join takes place on the entire dataset.</p>
+<div id="7b7ef2cc" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    lookup</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    .join(cities_sml, on<span class="op">=</span><span class="st">"geoid"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (996, 6)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">state</th>
+<th data-quarto-table-cell-role="th">prop</th>
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">density</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>str</th>
+<th>f64</th>
+<th>str</th>
+<th>f64</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>35620</td>
+<td>"NY"</td>
+<td>0.648327</td>
+<td>"New York"</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+</tr>
+<tr class="even">
+<td>35620</td>
+<td>"NJ"</td>
+<td>0.34864</td>
+<td>"New York"</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+</tr>
+<tr class="odd">
+<td>35620</td>
+<td>"PA"</td>
+<td>0.003032</td>
+<td>"New York"</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+</tr>
+<tr class="even">
+<td>31080</td>
+<td>"CA"</td>
+<td>1.0</td>
+<td>"Los Angeles"</td>
+<td>13.202558</td>
+<td>1040.647281</td>
+</tr>
+<tr class="odd">
+<td>16980</td>
+<td>"IL"</td>
+<td>0.906591</td>
+<td>"Chicago"</td>
+<td>9.607711</td>
+<td>508.629406</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>49820</td>
+<td>"TX"</td>
+<td>1.0</td>
+<td>"Zapata"</td>
+<td>0.013945</td>
+<td>5.081383</td>
+</tr>
+<tr class="even">
+<td>28540</td>
+<td>"AK"</td>
+<td>1.0</td>
+<td>"Ketchikan"</td>
+<td>0.013939</td>
+<td>1.046556</td>
+</tr>
+<tr class="odd">
+<td>18780</td>
+<td>"CO"</td>
+<td>1.0</td>
+<td>"Craig"</td>
+<td>0.01324</td>
+<td>1.077471</td>
+</tr>
+<tr class="even">
+<td>46900</td>
+<td>"TX"</td>
+<td>1.0</td>
+<td>"Vernon"</td>
+<td>0.012887</td>
+<td>5.086411</td>
+</tr>
+<tr class="odd">
+<td>29500</td>
+<td>"TX"</td>
+<td>1.0</td>
+<td>"Lamesa"</td>
+<td>0.012371</td>
+<td>5.291467</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>We see that the output has the same rows as the input, and contains the same columns in <code>lookup</code>, completely unchanged. There are additional columns, though, added to the right that come from the matching value of the <code>geoid</code>. As with the other data method we use, the <code>.join()</code> method returns a new dataset without modifying the original data. We would need to save the output if we wanted to work further with the results.</p>
+<p>As noted above, we can add the option <code>how=</code> with the values “inner” (default), “left”, “right”, or “outer” to indicate what should happen when keys are only in one table or the other. Left joins retain all keys from the first (“left”) table, right joins from the second (“right”) table, and outer join retains all of the keys. When there is no matching value in the other table, <code>null</code> values are filled in. The default “inner” is often a choice to avoid these missing values.</p>
+<p>Another usage of a key-based join is to determine which elements match between one table and another without adding any extra columns. These are called filtering joins because they act like the <code>.filter</code> method in the sense that the select a subset of rows. There are two variants: a semi-join retains only those rows that have a match in the second table and an anti-join retains only those rows that are not in the second table. Below is an example of using a semi-join on our cities data.</p>
+<div id="de9b4535" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    lookup</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    .<span class="bu">filter</span>(c.state <span class="op">==</span> <span class="st">"VA"</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    .join(cities_sml, on<span class="op">=</span><span class="st">"geoid"</span>, how<span class="op">=</span><span class="st">"semi"</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (15, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">state</th>
+<th data-quarto-table-cell-role="th">prop</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>str</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>47900</td>
+<td>"VA"</td>
+<td>0.484204</td>
+</tr>
+<tr class="even">
+<td>47260</td>
+<td>"VA"</td>
+<td>0.971791</td>
+</tr>
+<tr class="odd">
+<td>40060</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>40220</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>28700</td>
+<td>"VA"</td>
+<td>0.299131</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>44420</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>14140</td>
+<td>"VA"</td>
+<td>0.43846</td>
+</tr>
+<tr class="odd">
+<td>19260</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+<tr class="even">
+<td>32300</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+<tr class="odd">
+<td>13720</td>
+<td>"VA"</td>
+<td>1.0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>When there is only a single key, the semi and anti-join can be replaced by a call to <code>isin</code>. The real power comes when there are multiple keys and we want to know if a specific combination of keys matches (or not) those found in another table.</p>
+</section>
+<section id="conditional-joins" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="conditional-joins"><span class="header-section-number">4.5</span> Conditional Joins</h2>
+<p>In this section we will introduce two additional kinds of conditional joins that will be helpful when working with certain kinds of complex data. Both of these allow us to join by relationships between keys that do no require values to be exactly equal to one another. To start, let’s create two subsets of our cities data, seperating out the cities in the Northeast and the West coast, sorting by population, and selecting only cities on the west coast with more than 1 million residents.</p>
+<div id="22b0a9de" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>cities_ne <span class="op">=</span> cities.<span class="bu">filter</span>(c.quad <span class="op">==</span> <span class="st">"NE"</span>).sort(c.pop).select(c.name, c.pop)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>cities_w <span class="op">=</span> cities.<span class="bu">filter</span>(c.quad <span class="op">==</span> <span class="st">"W"</span>).sort(c.pop).select(c.name, c.pop)</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>cities_w <span class="op">=</span> cities_w.<span class="bu">filter</span>(c.pop <span class="op">&gt;</span> <span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>The function <code>.join_asof</code> allows us to combine two datasets based on the nearest match in the second (right) dataset for each row in the first (left) based on the numeric values in a pair of columns. It always returns a dataset with the same number of rows as the first (left) dataset. The function is optimized to do this quickly even for large datasets; in order to do so, it requires that both datasets be sorted by the join key before being called. Below is example where we associate each of the West-Coast cities with the nearest Northeastern city in terms of population. We set <code>coalesce=False</code> to ensure that the population of the second city is retained in the output.</p>
+<div id="597a9e3a" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    cities_w</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    .join_asof(cities_ne, on<span class="op">=</span><span class="st">"pop"</span>, strategy<span class="op">=</span><span class="st">"nearest"</span>, coalesce<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="8">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (14, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">name_right</th>
+<th data-quarto-table-cell-role="th">pop_right</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>f64</th>
+<th>str</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Worcester"</td>
+<td>0.973361</td>
+</tr>
+<tr class="even">
+<td>"Tucson"</td>
+<td>1.035063</td>
+<td>"Rochester"</td>
+<td>1.088373</td>
+</tr>
+<tr class="odd">
+<td>"Salt Lake City"</td>
+<td>1.244671</td>
+<td>"Hartford"</td>
+<td>1.213324</td>
+</tr>
+<tr class="even">
+<td>"San Jose"</td>
+<td>1.995351</td>
+<td>"Providence"</td>
+<td>1.668019</td>
+</tr>
+<tr class="odd">
+<td>"Las Vegas"</td>
+<td>2.231147</td>
+<td>"Pittsburgh"</td>
+<td>2.366544</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>"Seattle"</td>
+<td>3.971125</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="even">
+<td>"Riverside"</td>
+<td>4.580402</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="odd">
+<td>"San Francisco"</td>
+<td>4.725584</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="even">
+<td>"Phoenix"</td>
+<td>4.787811</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="odd">
+<td>"Los Angeles"</td>
+<td>13.202558</td>
+<td>"New York"</td>
+<td>20.011812</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The original motivation of the <code>.join_asof</code> method was to join together two time series datasets. The idea being that we might want to know the current (in other words, most recent) value from one table in terms of another. This is the reason for the name of the function as well as the fact that it uses the strategy called “backward” by default to find the nearest value in the second datasets that is less than (or backwards in a temporal sense) the value in the first. We can set this to forward to look in the other direction, or “nearest” as in the example above to simply find the closest value. It is also possible to add additional keys through the options <code>by</code>, <code>by_left</code> or <code>by_right</code> that are required to be matched exactly before doing the nearest search. These must also be pre-sorted for the function to work.</p>
+<p>If we need to do more exotic kinds of joins between two tables we can use the method <code>.join_where</code>. It takes one or more expressions in the format of the <code>.filter</code> method to explain exactly what pairs of rows to keep in the two joined dataset. In order to describe columns that have the same name between the two datasets, use the suffix <code>_right</code> to refer to the second one.</p>
+<div id="2f917e2d" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    cities_w</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    .join_where(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        cities_ne,</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        (c.pop <span class="op">-</span> c.pop_right).<span class="bu">abs</span>() <span class="op">&lt;</span> <span class="fl">0.5</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (47, 4)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">name_right</th>
+<th data-quarto-table-cell-role="th">pop_right</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>f64</th>
+<th>str</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Portland"</td>
+<td>0.547792</td>
+</tr>
+<tr class="even">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Lancaster"</td>
+<td>0.55048</td>
+</tr>
+<tr class="odd">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Scranton"</td>
+<td>0.566743</td>
+</tr>
+<tr class="even">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Harrisburg"</td>
+<td>0.587411</td>
+</tr>
+<tr class="odd">
+<td>"Fresno"</td>
+<td>1.00315</td>
+<td>"Syracuse"</td>
+<td>0.661106</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>"Sacramento"</td>
+<td>2.379368</td>
+<td>"Pittsburgh"</td>
+<td>2.366544</td>
+</tr>
+<tr class="even">
+<td>"Portland"</td>
+<td>2.493429</td>
+<td>"Pittsburgh"</td>
+<td>2.366544</td>
+</tr>
+<tr class="odd">
+<td>"Riverside"</td>
+<td>4.580402</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="even">
+<td>"San Francisco"</td>
+<td>4.725584</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+<tr class="odd">
+<td>"Phoenix"</td>
+<td>4.787811</td>
+<td>"Boston"</td>
+<td>4.91203</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>This method can be slow because it needs to manually check every combination of the rows in the two datasets. However, it is very powerful and useful when combining two datasets of reasonable size in a complex way.</p>
+</section>
+<section id="units-of-observation" class="level2" data-number="4.6">
+<h2 data-number="4.6" class="anchored" data-anchor-id="units-of-observation"><span class="header-section-number">4.6</span> Units of Observation</h2>
+<p>When designing a way of storing tabular data, often we have to make decisions about whether we prefer a large number of rows and a smaller number of columns, or a large number of columns and a smaller number of rows. A related decision, particularly when choosing a format with more columns, is what information to store in columns versus rows. In some cases these will have clear, obvious answers. In others there will be trade-offs regarding which types of analyses are easiest and hardest to perform with the data. Let’s work through an example.</p>
+<p>Assume that you are a biologist tracking the heights of 100 plants over the next 14 days. There are several different ways that this data could be collected. We could have each day’s measurements in a column and each plant be a row. We could have each plant be a column and each day be a row. Or, we could have a row for each combination of plant and day, with <code>100*14=1,400</code> rows and three columns (plant ID, day ID, and height).</p>
+<p>A core data-science concept will help us distinguish the three cases above. A <em>unit of observation</em> is the entity about which data are collected and recorded in a dataset. In other words, it is the ‘who’ or ‘what’ that each row of the table represents. In the example with one row for each plant and one column for each day, the unit of observation is a <em>plant</em>. In the example with one row for each day and one column for each plant, the unit of observation would be a <em>day</em>. In the final example, the one with 1,400 rows, we will say that the unit of observation is <em>plant × day</em> (we say “plant crossed with day”), by which we mean that each row corresponds to a unique combination of one plant and one day. The key takeaway here is that once we have picked the unit of observation, there is only a single way to construct our data table. Choosing the right unit of observation for our data will be a central concern in the next chapter.</p>
+<p>It is helpful to notice that the idea of unit of observation is closely linked to that of a primary key. A primary key needs, by definition, to uniquely identify the ‘what’ of the unit of observation. For example, a primary key for a table where the unit of observation is a plant needs to be able to uniquely identify a plant. Likewise, a table with a <em>plant × day</em> unit of observation needs a key that uniquely identifies both the plant and the day.</p>
+</section>
+<section id="pivot-and-unpivot" class="level2" data-number="4.7">
+<h2 data-number="4.7" class="anchored" data-anchor-id="pivot-and-unpivot"><span class="header-section-number">4.7</span> Pivot and Unpivot</h2>
+<p>Sometimes the unit of observation that a data table is stored in does not match the unit of observation needed for our analysis. If the stored format uses a compound unit of observation, we can simplify it by using an aggregation to remove one or more components. For example, we could group a <em>plant × day</em> table by the plant ID and calculate summary statistics (such as the maximum height over all days) to generate a dataset with <em>plant</em> as the unit of observation. While aggregations are useful, by design they remove information present in the original dataset.</p>
+<p>Other times, we want to restructure the unit of observation without losing (or adding) any information—we simply need the data in a different shape for a particular analysis or visualization. To do this, we can use one of two additional data manipulation functions.</p>
+<p>Consider the <code>food_prices</code> dataset, of which we will show the first rows below. The unit of observation here is <em>year</em>, with the food items themselves stored in the columns.</p>
+<div id="3f8cac3f" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>food_prices <span class="op">=</span> pl.read_csv(<span class="st">"data/food_prices.csv"</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>food_prices</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (146, 14)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">tea</th>
+<th data-quarto-table-cell-role="th">sugar</th>
+<th data-quarto-table-cell-role="th">peanuts</th>
+<th data-quarto-table-cell-role="th">coffee</th>
+<th data-quarto-table-cell-role="th">cocoa</th>
+<th data-quarto-table-cell-role="th">wheat</th>
+<th data-quarto-table-cell-role="th">rye</th>
+<th data-quarto-table-cell-role="th">rice</th>
+<th data-quarto-table-cell-role="th">corn</th>
+<th data-quarto-table-cell-role="th">barley</th>
+<th data-quarto-table-cell-role="th">pork</th>
+<th data-quarto-table-cell-role="th">beef</th>
+<th data-quarto-table-cell-role="th">lamb</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1870</td>
+<td>128.845647</td>
+<td>151.40665</td>
+<td>203.42216</td>
+<td>88.06728</td>
+<td>78.817566</td>
+<td>88.102178</td>
+<td>103.393214</td>
+<td>83.478261</td>
+<td>121.373971</td>
+<td>103.241107</td>
+<td>107.813162</td>
+<td>73.540373</td>
+<td>63.257185</td>
+</tr>
+<tr class="even">
+<td>1871</td>
+<td>131.730769</td>
+<td>167.156863</td>
+<td>221.774193</td>
+<td>108.728711</td>
+<td>66.686484</td>
+<td>118.157238</td>
+<td>105.251996</td>
+<td>84.543919</td>
+<td>88.393285</td>
+<td>130.236487</td>
+<td>68.466144</td>
+<td>86.755952</td>
+<td>73.411017</td>
+</tr>
+<tr class="odd">
+<td>1872</td>
+<td>134.455128</td>
+<td>161.764706</td>
+<td>188.508064</td>
+<td>140.092762</td>
+<td>71.591359</td>
+<td>121.523799</td>
+<td>102.095808</td>
+<td>92.905405</td>
+<td>69.229178</td>
+<td>124.662162</td>
+<td>58.644715</td>
+<td>85.119048</td>
+<td>78.072034</td>
+</tr>
+<tr class="even">
+<td>1873</td>
+<td>136.337312</td>
+<td>154.104124</td>
+<td>178.826474</td>
+<td>172.869998</td>
+<td>65.752662</td>
+<td>116.056854</td>
+<td>106.028976</td>
+<td>91.034483</td>
+<td>67.136989</td>
+<td>166.034483</td>
+<td>62.871238</td>
+<td>93.563218</td>
+<td>84.444769</td>
+</tr>
+<tr class="odd">
+<td>1874</td>
+<td>146.088815</td>
+<td>153.246661</td>
+<td>230.709444</td>
+<td>187.2449</td>
+<td>69.924808</td>
+<td>113.202047</td>
+<td>125.977031</td>
+<td>99.637681</td>
+<td>127.551727</td>
+<td>174.275362</td>
+<td>87.613692</td>
+<td>89.531573</td>
+<td>77.480963</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>2011</td>
+<td>33.092175</td>
+<td>34.758403</td>
+<td>49.43054</td>
+<td>104.633987</td>
+<td>30.950856</td>
+<td>32.30305</td>
+<td>56.050786</td>
+<td>26.970989</td>
+<td>56.191498</td>
+<td>76.784074</td>
+<td>18.957462</td>
+<td>195.682011</td>
+<td>199.901823</td>
+</tr>
+<tr class="even">
+<td>2012</td>
+<td>32.169401</td>
+<td>28.216065</td>
+<td>50.480016</td>
+<td>70.519447</td>
+<td>24.339</td>
+<td>32.329419</td>
+<td>54.278655</td>
+<td>27.791165</td>
+<td>60.997731</td>
+<td>87.240944</td>
+<td>17.266451</td>
+<td>196.471582</td>
+<td>179.915106</td>
+</tr>
+<tr class="odd">
+<td>2013</td>
+<td>31.3</td>
+<td>22.83</td>
+<td>31.50872</td>
+<td>51.98492</td>
+<td>24.449543</td>
+<td>30.635729</td>
+<td>55.776368</td>
+<td>24.48127</td>
+<td>55.410171</td>
+<td>72.32242</td>
+<td>17.782412</td>
+<td>190.347418</td>
+<td>164.486798</td>
+</tr>
+<tr class="even">
+<td>2014</td>
+<td>29.53</td>
+<td>21.79</td>
+<td>29.42</td>
+<td>74.14</td>
+<td>30.47</td>
+<td>26.37</td>
+<td>53.55847</td>
+<td>19.97</td>
+<td>36.75</td>
+<td>50.22</td>
+<td>20.96</td>
+<td>229.492089</td>
+<td>184.54</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>29.1746</td>
+<td>17.08719</td>
+<td>28.121785</td>
+<td>58.715669</td>
+<td>30.967121</td>
+<td>22.009427</td>
+<td>51.521938</td>
+<td>17.67002</td>
+<td>32.904916</td>
+<td>68.492986</td>
+<td>13.747636</td>
+<td>203.667366</td>
+<td>149.682263</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>We could have stored this dataset in a format where the unit of observation was <em>year × item</em>, with three columns and a large number of rows. What if we want to work with the data in this format? For instance, if we wanted to create a line plot showing price trends over time with one line per food item, we would need this long format. Thankfully, we can convert our dataset using the <code>.melt()</code> method, for which we specify the columns used for the IDs and the names that the original columns get transformed into. Here is an example using the food prices dataset:</p>
+<div id="b7b174f0" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>fp_long <span class="op">=</span> (</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    food_prices</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    .unpivot(index<span class="op">=</span><span class="st">"year"</span>, variable_name<span class="op">=</span><span class="st">"item"</span>, value_name<span class="op">=</span><span class="st">"price"</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>fp_long</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (1_898, 3)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">item</th>
+<th data-quarto-table-cell-role="th">price</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>str</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1870</td>
+<td>"tea"</td>
+<td>128.845647</td>
+</tr>
+<tr class="even">
+<td>1871</td>
+<td>"tea"</td>
+<td>131.730769</td>
+</tr>
+<tr class="odd">
+<td>1872</td>
+<td>"tea"</td>
+<td>134.455128</td>
+</tr>
+<tr class="even">
+<td>1873</td>
+<td>"tea"</td>
+<td>136.337312</td>
+</tr>
+<tr class="odd">
+<td>1874</td>
+<td>"tea"</td>
+<td>146.088815</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>2011</td>
+<td>"lamb"</td>
+<td>199.901823</td>
+</tr>
+<tr class="even">
+<td>2012</td>
+<td>"lamb"</td>
+<td>179.915106</td>
+</tr>
+<tr class="odd">
+<td>2013</td>
+<td>"lamb"</td>
+<td>164.486798</td>
+</tr>
+<tr class="even">
+<td>2014</td>
+<td>"lamb"</td>
+<td>184.54</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>"lamb"</td>
+<td>149.682263</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>Now, what if we want to go the other way around? That is, we have the version of the food prices data (<code>fp_long</code>) but want to go back to the version with food items in the columns. This can be achieved by using the <code>.pivot()</code> method, which requires specifying the index, columns column, and values column. We also reset the index to make the output look just like our original version (with the exception of the ordering of the columns).</p>
+<div id="cfb57f5a" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  fp_long</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  .pivot(index<span class="op">=</span><span class="st">"year"</span>, on<span class="op">=</span><span class="st">"item"</span>, values<span class="op">=</span><span class="st">"price"</span>)</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (146, 14)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">year</th>
+<th data-quarto-table-cell-role="th">tea</th>
+<th data-quarto-table-cell-role="th">sugar</th>
+<th data-quarto-table-cell-role="th">peanuts</th>
+<th data-quarto-table-cell-role="th">coffee</th>
+<th data-quarto-table-cell-role="th">cocoa</th>
+<th data-quarto-table-cell-role="th">wheat</th>
+<th data-quarto-table-cell-role="th">rye</th>
+<th data-quarto-table-cell-role="th">rice</th>
+<th data-quarto-table-cell-role="th">corn</th>
+<th data-quarto-table-cell-role="th">barley</th>
+<th data-quarto-table-cell-role="th">pork</th>
+<th data-quarto-table-cell-role="th">beef</th>
+<th data-quarto-table-cell-role="th">lamb</th>
+</tr>
+<tr class="even">
+<th>i64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+<th>f64</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1870</td>
+<td>128.845647</td>
+<td>151.40665</td>
+<td>203.42216</td>
+<td>88.06728</td>
+<td>78.817566</td>
+<td>88.102178</td>
+<td>103.393214</td>
+<td>83.478261</td>
+<td>121.373971</td>
+<td>103.241107</td>
+<td>107.813162</td>
+<td>73.540373</td>
+<td>63.257185</td>
+</tr>
+<tr class="even">
+<td>1871</td>
+<td>131.730769</td>
+<td>167.156863</td>
+<td>221.774193</td>
+<td>108.728711</td>
+<td>66.686484</td>
+<td>118.157238</td>
+<td>105.251996</td>
+<td>84.543919</td>
+<td>88.393285</td>
+<td>130.236487</td>
+<td>68.466144</td>
+<td>86.755952</td>
+<td>73.411017</td>
+</tr>
+<tr class="odd">
+<td>1872</td>
+<td>134.455128</td>
+<td>161.764706</td>
+<td>188.508064</td>
+<td>140.092762</td>
+<td>71.591359</td>
+<td>121.523799</td>
+<td>102.095808</td>
+<td>92.905405</td>
+<td>69.229178</td>
+<td>124.662162</td>
+<td>58.644715</td>
+<td>85.119048</td>
+<td>78.072034</td>
+</tr>
+<tr class="even">
+<td>1873</td>
+<td>136.337312</td>
+<td>154.104124</td>
+<td>178.826474</td>
+<td>172.869998</td>
+<td>65.752662</td>
+<td>116.056854</td>
+<td>106.028976</td>
+<td>91.034483</td>
+<td>67.136989</td>
+<td>166.034483</td>
+<td>62.871238</td>
+<td>93.563218</td>
+<td>84.444769</td>
+</tr>
+<tr class="odd">
+<td>1874</td>
+<td>146.088815</td>
+<td>153.246661</td>
+<td>230.709444</td>
+<td>187.2449</td>
+<td>69.924808</td>
+<td>113.202047</td>
+<td>125.977031</td>
+<td>99.637681</td>
+<td>127.551727</td>
+<td>174.275362</td>
+<td>87.613692</td>
+<td>89.531573</td>
+<td>77.480963</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>2011</td>
+<td>33.092175</td>
+<td>34.758403</td>
+<td>49.43054</td>
+<td>104.633987</td>
+<td>30.950856</td>
+<td>32.30305</td>
+<td>56.050786</td>
+<td>26.970989</td>
+<td>56.191498</td>
+<td>76.784074</td>
+<td>18.957462</td>
+<td>195.682011</td>
+<td>199.901823</td>
+</tr>
+<tr class="even">
+<td>2012</td>
+<td>32.169401</td>
+<td>28.216065</td>
+<td>50.480016</td>
+<td>70.519447</td>
+<td>24.339</td>
+<td>32.329419</td>
+<td>54.278655</td>
+<td>27.791165</td>
+<td>60.997731</td>
+<td>87.240944</td>
+<td>17.266451</td>
+<td>196.471582</td>
+<td>179.915106</td>
+</tr>
+<tr class="odd">
+<td>2013</td>
+<td>31.3</td>
+<td>22.83</td>
+<td>31.50872</td>
+<td>51.98492</td>
+<td>24.449543</td>
+<td>30.635729</td>
+<td>55.776368</td>
+<td>24.48127</td>
+<td>55.410171</td>
+<td>72.32242</td>
+<td>17.782412</td>
+<td>190.347418</td>
+<td>164.486798</td>
+</tr>
+<tr class="even">
+<td>2014</td>
+<td>29.53</td>
+<td>21.79</td>
+<td>29.42</td>
+<td>74.14</td>
+<td>30.47</td>
+<td>26.37</td>
+<td>53.55847</td>
+<td>19.97</td>
+<td>36.75</td>
+<td>50.22</td>
+<td>20.96</td>
+<td>229.492089</td>
+<td>184.54</td>
+</tr>
+<tr class="odd">
+<td>2015</td>
+<td>29.1746</td>
+<td>17.08719</td>
+<td>28.121785</td>
+<td>58.715669</td>
+<td>30.967121</td>
+<td>22.009427</td>
+<td>51.521938</td>
+<td>17.67002</td>
+<td>32.904916</td>
+<td>68.492986</td>
+<td>13.747636</td>
+<td>203.667366</td>
+<td>149.682263</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The <code>.melt()</code> and <code>.pivot()</code> methods are powerful tools for data manipulation and constitute the final major methods that we need for manipulating tabular datasets. While they may at first glance seem straightforward (and should, at least in theory), care needs to be taken when using them to create new formats of data, as they can easily generate subtle errors. The best practice is to think carefully about the unit of observation you need from the start and structure your data accordingly. Use these reshaping functions when necessary, but avoid unnecessary back-and-forth transformations that can introduce mistakes.</p>
+</section>
+<section id="expand-list-columns" class="level2" data-number="4.8">
+<h2 data-number="4.8" class="anchored" data-anchor-id="expand-list-columns"><span class="header-section-number">4.8</span> Expand List Columns</h2>
+<p>A final type of transformation arises when we have multiple elements inside of a single cell in a table. This usually only occurs after some data cleaning step that we have done to the data, rather than as a raw input from a CSV file. For example, the function <code>str.split</code>, which we will learn more about in the next chapter, can split the text from one column in a data frame into parts. Providing an empty string splits the input into individual characters. Below is an example.</p>
+<div id="9f26fdf2" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    cities_sml</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>        letters <span class="op">=</span> c.name.<span class="bu">str</span>.split(<span class="st">""</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (934, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">density</th>
+<th data-quarto-table-cell-role="th">letters</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>i64</th>
+<th>f64</th>
+<th>f64</th>
+<th>list[str]</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>["N", "e", … "k"]</td>
+</tr>
+<tr class="even">
+<td>"Los Angeles"</td>
+<td>31080</td>
+<td>13.202558</td>
+<td>1040.647281</td>
+<td>["L", "o", … "s"]</td>
+</tr>
+<tr class="odd">
+<td>"Chicago"</td>
+<td>16980</td>
+<td>9.607711</td>
+<td>508.629406</td>
+<td>["C", "h", … "o"]</td>
+</tr>
+<tr class="even">
+<td>"Dallas"</td>
+<td>19100</td>
+<td>7.54334</td>
+<td>323.181404</td>
+<td>["D", "a", … "s"]</td>
+</tr>
+<tr class="odd">
+<td>"Houston"</td>
+<td>26420</td>
+<td>7.048954</td>
+<td>316.543514</td>
+<td>["H", "o", … "n"]</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>"Zapata"</td>
+<td>49820</td>
+<td>0.013945</td>
+<td>5.081383</td>
+<td>["Z", "a", … "a"]</td>
+</tr>
+<tr class="even">
+<td>"Ketchikan"</td>
+<td>28540</td>
+<td>0.013939</td>
+<td>1.046556</td>
+<td>["K", "e", … "n"]</td>
+</tr>
+<tr class="odd">
+<td>"Craig"</td>
+<td>18780</td>
+<td>0.01324</td>
+<td>1.077471</td>
+<td>["C", "r", … "g"]</td>
+</tr>
+<tr class="even">
+<td>"Vernon"</td>
+<td>46900</td>
+<td>0.012887</td>
+<td>5.086411</td>
+<td>["V", "e", … "n"]</td>
+</tr>
+<tr class="odd">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>["L", "a", … "a"]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>It is hard to work with this structure. Often the best way to simplify the data format with list elements is to unravel the list, duplicating all of the other columns. The method to do this is <code>.explode</code>, to which we give the column(s) that we want to unravel.</p>
+<div id="dbd08681" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    cities_sml</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    .with_columns(</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        letters <span class="op">=</span> c.name.<span class="bu">str</span>.split(<span class="st">""</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    .explode(c.letters)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div><style>
+.dataframe > thead > tr,
+.dataframe > tbody > tr {
+  text-align: right;
+  white-space: pre-wrap;
+}
+</style>
+<small>shape: (8_101, 5)</small>
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th">name</th>
+<th data-quarto-table-cell-role="th">geoid</th>
+<th data-quarto-table-cell-role="th">pop</th>
+<th data-quarto-table-cell-role="th">density</th>
+<th data-quarto-table-cell-role="th">letters</th>
+</tr>
+<tr class="even">
+<th>str</th>
+<th>i64</th>
+<th>f64</th>
+<th>f64</th>
+<th>str</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>"N"</td>
+</tr>
+<tr class="even">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>"e"</td>
+</tr>
+<tr class="odd">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>"w"</td>
+</tr>
+<tr class="even">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>" "</td>
+</tr>
+<tr class="odd">
+<td>"New York"</td>
+<td>35620</td>
+<td>20.011812</td>
+<td>1051.306467</td>
+<td>"Y"</td>
+</tr>
+<tr class="even">
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+<td>…</td>
+</tr>
+<tr class="odd">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>"a"</td>
+</tr>
+<tr class="even">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>"m"</td>
+</tr>
+<tr class="odd">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>"e"</td>
+</tr>
+<tr class="even">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>"s"</td>
+</tr>
+<tr class="odd">
+<td>"Lamesa"</td>
+<td>29500</td>
+<td>0.012371</td>
+<td>5.291467</td>
+<td>"a"</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<p>The term “explode” warns us that the size of the resulting dataset can be very large, particularly if we unravel multiple columns at once.</p>
+</section>
+<section id="coming-from-r-or-pandas" class="level2" data-number="4.9">
+<h2 data-number="4.9" class="anchored" data-anchor-id="coming-from-r-or-pandas"><span class="header-section-number">4.9</span> Coming from R or Pandas</h2>
+<p>If you are familiar with joins and pivots in R’s dplyr or within Pandas, the code here should be relatively familiar with the exception of the specific defaults and names of arguments. What makes these difficult are the concepts, not the code, and those are what do not change between the implementations. One thing that all users should be careful of is a subtle difference between these functions and those seen in Chapter 2. Joins and pivots use variable names in quotations, much like the visualization code, rather than the <code>c.</code> syntax that we saw in the other data transformation methods.</p>
+</section>
+<section id="references" class="level2 unnumbered">
+<h2 class="unnumbered anchored" data-anchor-id="references">References</h2>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/taylor-arnold\.github\.io\/eda-py");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./03_graphics.html" class="pagination-link" aria-label="EDA II: Visualizing Data">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">EDA II: Visualizing Data</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./05_collect.html" class="pagination-link" aria-label="EDA IV: Collecting Data">
+        <span class="nav-page-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">EDA IV: Collecting Data</span></span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Taylor Arnold</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>A <a href="https://distantviewing.org/">Distant Viewing Lab</a> project</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

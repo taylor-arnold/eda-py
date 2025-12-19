@@ -1,0 +1,6 @@
+# Strings {#sec-ch06}
+
+```{python}
+#| include: false
+
+```

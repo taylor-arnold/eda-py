@@ -1,0 +1,77 @@
+project:
+  type: book
+  output-dir: docs
+
+book:
+  title: "Exploratory Data Analysis in Python"
+  reader-mode: true
+  author: "Taylor Arnold"
+
+  site-url: https://taylor-arnold.github.io/eda-py
+  repo-url: https://github.com/taylor-arnold/eda-py
+  repo-branch: main
+
+  page-footer:
+    left: |
+      Taylor Arnold
+    right: |
+      A <a href="https://distantviewing.org/">Distant Viewing Lab</a> project
+
+  cover-image: owl_explore.png
+  favicon: owl_explore.png
+
+  chapters:
+    - index.qmd
+
+    - part: "Part I: Core"
+      chapters:
+        - 01_intro.qmd
+        - 02_modify.qmd
+        - 03_graphics.qmd
+        - 04_combine.qmd
+        - 05_collect.qmd
+
+    - part: "Part II: Programming"
+      chapters:
+        - 06_strings.qmd
+        - 07_objects.qmd
+        - 08_control.qmd
+        - 09_jsonxml.qmd
+        - 10_api.qmd
+
+    - part: "Part III: Models"
+      chapters:
+        - 11_inference.qmd
+        - 12_supervised.qmd
+        - 13_unsupervised.qmd
+        - 14_deeplearning.qmd
+        - 15_transformers.qmd
+
+    - part: "Part IV: Applications"
+      chapters:
+        - 16_textual_data.qmd
+        - 17_network_data.qmd
+        - 18_temporal_data.qmd
+        - 19_spatial_data.qmd
+        - 20_image_data.qmd
+        - 21_audio_data.qmd
+        - 22_movingimage_data.qmd
+
+    - part: "Part V: Notes"
+      chapters:
+        - 23_notes.qmd
+
+bibliography: refs.bib
+csl: journal-of-combinatorics.csl
+
+format:
+  html:
+    theme:
+      - cosmo
+      - custom.scss
+
+    link-external-newwindow: true
+    
+    author-meta: "Taylor Arnold"
+    callout-appearance: simple
+    lightbox: true

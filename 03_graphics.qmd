@@ -1,0 +1,796 @@
+# EDA II: Visualizing Data {#sec-ch03}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+## Introduction
+
+As outlined in Chapter 1, the concept of exploratory data analysis (EDA)
+is key to our approach. As a result, data visualization is 
+one of the most important tasks and powerful
+tools for the analysis of data. We start our study of exploratory
+data analysis with visualization because it offers the best immediate
+payoff for how statistical programming can help understand datasets
+of any size. Visualizations also have the benefit for those new to
+programming because it is relatively easy to verify that our code is 
+working. We can just look at the output and see if the resulting
+plot is what we expected. Finally, data visualizations can be useful
+for even very small collections of data. 
+
+In this chapter, we will learn and use the plotnine
+package for building informative graphics [@plotnine] [@wilkinson2012grammar].
+The package makes it
+easy to build fairly complex graphics in a way that is guided by a general
+theory of data visualization. The only downside is that, because it is built
+around a theoretical model rather than many one-off solutions for different
+tasks, it has a somewhat steeper initial learning curve. The 
+chapter is designed to get us started using the package to make a variety 
+of different data visualizations. We will start by loading in the modules and
+data that we need for the chapter. We will add the line `theme_set(...)` to make
+the visualizations look cleaner and easier to read; more details are given in 
+Section 3.10.
+
+```{python}
+import numpy as np
+import polars as pl
+import sklearn
+import statsmodels.formula.api as smf
+import torch
+
+from dsst import Path
+from mizani.breaks import breaks_width
+from plotnine import *
+from polars import col as c
+
+theme_set(theme_minimal())
+
+cities = pl.read_csv("data/acs_cbsa.csv")
+cities_sml = cities.head(30)
+food_prices = pl.read_csv("data/food_prices.csv")
+```
+
+The core idea of the grammar of graphics is that visualizations are composed of
+independent *layers*. The term "grammar" is used to describe visualizations
+because the theory builds connections between elements of the dataset to elements
+of a visualization. It builds up complex elements from smaller ones, much like a
+grammar provides relations between words in order to generate larger phrases and
+sentences. To describe a specific layer, we need to specify several
+elements. First, we need to specify the dataset from which data will be taken to
+construct the plot. Next, we have to specify a set of mappings called *aesthetics*
+that describe
+how elements of the plot are related to columns in our data. For example, we
+often indicate which column corresponds to the horizontal axis of the plot and
+which one corresponds to the vertical axis of the plot. It is also possible to
+describe elements such as color, shape, and size of elements of the plot by
+associating these quantities with columns in the data. Finally, we need to 
+provide the *geometry* that will be used in the plot. The geometry describes the
+kinds of objects that are associated with each row of the data. A common example
+is the points geometry, which associates a single point with each observation.
+
+## Points Geometry
+
+We can show how to use the grammar of graphics by starting with the cities data,
+where each row is associated with a
+particular metropolitan region in the United States. The first plot we will
+make is a scatter plot that investigates the relationship between the median 
+price of a one-bedroom apartment and the population density of the metropolitan
+region. In the language of the grammar of graphics, we can start to describe
+this  visualization by providing the variable name in Python of the data (`cities`).
+Next, we associate the horizontal axis (called the `x` aesthetic) with the 
+column in the data named `density`. The vertical axis (the `y` aesthetic) can 
+similarly be associated with the column named `rent_1br_median`. We will make 
+a scatter plot, with each point on the plot describing one of our metropolitan
+regions, which leads us to use a *point geometry*. Our plot will allow us to
+understand the relationship between city density and rental prices.
+
+In Python, we need to use some special functions to indicate all of this
+information and to instruct the program to produce a plot. We start by
+indicating the name of the underlying dataset and apply the special method
+`dsst.to_ggplot`. This indicates that we want to create a data visualization.
+Within this function we use the `aes` (short for aesthetics) function to pass
+the names of the x and y aesthetics coorresponding to columns in the dataset.
+The plot itself is created by adding---literally, with the plus sign---the
+function `geom_point`. This function indicates that we want to add a points
+geometry to the plot. Code to write this using the values described in the
+previous paragraph is given below.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point()
+)
+```
+
+Running the code above will show the desired visualization right below the
+block of code. In this plot, each row of our dataset, a city region, is
+represented as a point in the plot. The location of each point is determined
+by the density and median rent price for a one-bedroom apartment in the 
+corresponding region. Notice that Python has automatically made several choices
+for the plot that we did not explicitly indicate in the code. For example, the
+range of values on the two axes, the axis labels, the grid lines, and the marks
+along the grid. Python has also automatically picked the color, size, and shape
+of the points. While the defaults work as a good starting point, it is often
+useful to modify these values; we will see how to changes these aspects of the
+plot in later sections of this chapter.
+
+The structure of the code above can be modified with data manipulation code 
+added before the call to `dsst.to_ggplot`. This allows us to seamlessly combine
+data manipulation with data visualization.
+
+Scatter plots are typically used to understand the relationship between two
+numeric values. What does our first plot tell us about the relationship between
+city density and median rent? There is not a clear trend between these two
+variables. Rather, the plot of these two economic metrics clusters the regions
+into several groups. We see a couple of regions with a very high density but 
+only moderately large rental prices, one city with unusually high rental prices,
+and the rest of the regions fairly uniformly distributed in the lower-left
+corner of the plot. Let's see if we can give some more context to the plot by
+adding additional information.
+
+## Optional Aesthetics
+
+The point geometry requires `x` and `y` aesthetics. In addition to the
+required aesthetics, each geometry type also has a number of optional
+aesthetics that we can use to add additional information to the plot. For
+example, most geometries have a `color` aesthetic. The syntax for describing
+this is exactly the same as with the required aesthetics: we place the name of
+the aesthetic followed by the name of the associated variable name. Let's see
+what happens when we add a color aesthetic to our scatter plot by relating the
+column called `quad` to the aesthetic named `color`. Below is the
+corresponding code.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, the points are colored based on the quadrant in which the city is found in the United States."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="quad"))
+)
+```
+
+The result of associating a column in the dataset with a color produces a new
+variation of the original scatter plot. We have the same set of points and 
+locations on the plot, as well as the same axes. However, now each color has
+been automatically associated with a region and every point has been colored
+according to the region column associated with each row of the data. The 
+mapping between colors and region names is shown in an automatically created
+legend on the right-hand side of the plot. The ability to add additional
+information to the plot by specifying a single aesthetic speaks to how powerful
+the grammar of graphics is in terms of quickly producing informative
+visualizations of data. 
+
+In the previous example we changed the color aesthetic from the fixed default
+of black to a color that changes with another variable. It is also possible to
+specify an alternative, fixed value for any aesthetic. We can draw on the color
+names available in Python. For example, we might
+want to change all of the points to be a shade of green. This can be done with
+a small change to the function call. To do this, we set the color aesthetic to
+the name of a color, such as "red". However, unlike with variable 
+aesthetics, the mapping needs to be done outside of the `aes()` function, but
+still within the `geom_*` function. Below is an example of the code to redo
+our plot with a different color; we use a color called "olivedrab", which in
+print is much more aesthetically pleasing than its name might at first suggest.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. The color of the points has been changed to a dark green called 'olivedrab'."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(color="olivedrab")
+)
+```
+
+While minor, the changed notation for specifying fixed aesthetics is a
+common source of confusing errors for users new to the geometry of graphics,
+so be careful to follow the correct syntax of arguments as in the code above.
+One can interchange the fixed and variable aesthetic commands, and the relative
+order should not effect the output. Just be sure to put fixed terms after
+finishing the `aes()` command. 
+
+While each geometry can have different required and optional aesthetics,
+the plotnine package tries as much as possible to use a common set of terms
+for the aesthetics in each geometry. Here are some typical aesthetics that we
+will see for most of the geometries:
+
+- `color`: the color of points, lines, or the insides of boxes
+- `fill`: the interior color of boxes and polygons
+- `alpha`: controls the opacity of objects; set to a number between 0 and 1
+- `size`: controls the size of the points, boxes, font etc. of the layer
+- `shape`: controls the shape of the points
+- `group`: groups together data without changing the color; useful for lines
+
+Some of these, such as `alpha`, are most frequently used with fixed values. If
+needed though, almost all can be given a variable mapping as well.
+
+## Text Geometry
+
+A common critique of computational methods is that they obscure a closer
+understanding of each individual object of study in an attempt to search for
+numeric patterns. This is certainly an important caution; computational analysis
+of humanities data should always be paired with close analysis. However, it
+does not always have to be the case that visualizations reduce complex
+collections to a few numerical summaries. This is particularly so when working
+with a dataset that has a relatively small number of observations. Looking back
+at our first scatter plot, how could we recover a closer analysis of
+individual cities while also looking for general patterns between the two 
+economic variables? One option is to add labels indicating the names of the 
+regions. These names would let anyone looking at the plot to adding their own
+understanding of the individual regions as an additional layer of information
+as they interpret the plot.
+
+Adding the names of the regions can be done by using another type of geometry
+called a *text geometry*. This geometry is created with the function
+`geom_text`. For each row of a given dataset, this geometry adds
+a small textual label. As with the point geometry, it requires us to specify
+which columns of our data correspond to the `x` and `y` aesthetics. These values
+tell the plot where to place the label. Additionally, the text geometry requires
+an aesthetic called `label` that indicates the column of the dataset that the
+label should take its text from. In our case, we will use the column called
+`name` to make textual labels on the plot. A reminder that this is a column name 
+from the data that we loaded in. The code block below produces a
+text label plot by changing the geometry type and adding the additional
+aesthetic from the previous example.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American Community Survey. Here, short descriptive names of the regions are included."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_text(aes(label="name"))
+) 
+```
+
+The plot generated by the code allows us to now see which region has the highest rents (San Francisco). And, we can
+identify which regions
+have the highest density (New York and Los Angeles). We can also identify
+regions such as Detroit that are relatively dense but inexpensive or regions
+such as Denver that are not particularly dense but still one of the more 
+expensive regions to rent in. While we have added only a single additional
+piece of information to the plot, each of the labels uniquely identifies each
+row of the data. This allows anyone familiar with metropolitan regions in the
+United States to bring many more characteristics of each data point to the plot
+through their own knowledge. For example, while the plot does not include 
+any information about overall population, anyone who knows the largest cities
+in the US can use the plot to see that the two most dense cities (New York and
+Los Angeles) are also the most populous. And, while the plot does not have
+information about the location of the regions, if we know the general geography
+of the country, it is possible to see that many of the cities that are expensive
+but not particularly dense (Portland, Denver, Seattle, and San Diego) are 
+on the West Coast. These observations point to the power of including labels 
+on a scatter plot.
+
+While the text plot adds additional contextual information compared to the
+scatter plot, it does have some shortcomings. Some of the labels for points at
+the edges of the plot fall off and become truncated. Labels for points in the
+lower-left corner of the plot start to overlap one another and become difficult
+to read. These issues will only grow if we increase the number of regions in
+our dataset. Also, it is not entirely clear what part of the label corresponds
+to the density of the cities. Is it the center of the label, the start of the
+label, or the end of the label? We could add a note that the value is the center
+of the label, but that becomes somewhat cumbersome to have to constantly
+remember and remind ourselves and others about.
+
+To start addressing these issues, we can add the points back into the plot with
+the labels. We could do this in Python by adding the two geometry layers
+(`geom_point` and `geom_text`) one after the other. This will make it more clear
+where on the x-axis each region is associated to, but at the same time will 
+make the names of the cities even more difficult to read. To fix the second
+problem, we will add options to the text geometry to push the labels up a bit 
+and to make them a bit smaller. Below
+is the code to make both of these modifications.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, short descriptive names of the regions are included but offset from the points to make the plot easier to read."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point()
+    + geom_text(aes(label="name"), nudge_y=20, size=8)
+)
+```
+
+The output of the plot with the points and text labels shows that we have attempted to
+avoid writing labels that intersect one another by nudging them slightly. The points indicate the specific values of 
+the density and median rents, while the labels provide context about which metropolitan
+area each point represents. Some of the labels do
+still become a bit busy in the lower left-hand corner; this could be fixed by
+making the size of the labels slightly smaller, which we will learn how to do 
+later in the chapter. Once the number of points becomes larger, it will
+eventually not be possible to label all of the points. Several strategies exist
+for dealing with this, such as only labeling a subset of the points. We will
+see these techniques as they arise in our examples. 
+
+## Lines and Bars
+
+There a large number of different geometries supplied by the plotnine 
+package, in addition to the even larger collection of extensions by other Python
+packages. We will look at two other types of geometries in this section 
+that allow us to investigate common relationships in the columns of a dataset.
+Other geometries will be discussed throughout the book as the need arises, and
+the full list of geometries can be found in the plotnine package's
+documentation.
+
+For a moment, we will switch gears and look at the food prices dataset, which
+was introduced in the previous chapter. This data contains one row for every
+year from 1870 through 2015, with relative prices for thirteen different food
+items across the United States [@ch02:jacks2019boom]. Consider a visualization
+showing the change in
+the price of tea over the 146 years in the dataset. We could create a
+scatter plot where each point is a row of the data, the `x` aesthetic captures
+the year of each record, and the `y` aesthetic measures the relative cost of
+tea. This visualization would be fine and could roughly help us understand the
+changes in relative prices for this commodity. A common visualization type,
+however, for data of this format is a line plot, where the price in each year
+is connected by a line to the price in the subsequent year. To create such a
+plot, we can use the `geom_line` geometry. This is most commonly used when the
+horizontal axis measures some unit of time, but can represent other quantities
+that we expect to continuously and smoothly change between measurements on the
+x-axis. The line geometry requires the same aesthetics as the point geometry
+and can be created with the same syntax, as shown in the following block of 
+code.
+
+```{python}
+#| fig-cap: "Plot of the price of tea in standardized units (100 is the price in 1900) over time."
+(
+    food_prices
+    .dsst.to_ggplot(aes("year", "tea"))
+    + geom_line()
+)
+```
+
+The output of this visualization allows
+us to see the change over time of the tea prices. Notice that the relative price
+decreased fairly steadily from 1870 through to 1920. It had a few sudden drops
+and reversals in the 1920s and 1930s, before increasing again in the 1950s. The
+relative cost of tea then decreased again fairly steadily from the mid 1950s 
+through to the end of the data range in 2015. 
+
+Another common usage of a visualization is to see the value of a numeric
+column of the dataset relative to a character column of the dataset. It is
+possible to represent such a relationship with a `geom_point` layer. However,
+it is often more visually meaningful to use a bar for each category and the
+height or length of the bar representing the numeric value. This type of plot
+is most common when showing the counts of different categories, something we
+will see in the next chapter, but can also be used in any situation where a
+numeric value is associated with different categories. To create a
+plot with bars we use the `geom_col` function, providing both `x` and `y` 
+aesthetics. Python expects the categorical variable to map to x and the 
+numeric one to map to y. However, usually it is easier to read the other way
+around. To address this, we add another layer called `coord_flip()` that flips
+the two axes for us. In the
+code block below, we have the complete set of commands to create a bar plot of the population
+in each region from the cities dataset.
+
+```{python}
+#| fig-cap: "Plot of the population of the largest 30 core-based statistical areas in the United States, showing their population from the 2021 American community survey."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("name", "pop"))
+    + geom_col()
+    + coord_flip()
+)
+```
+
+One of the first things that stands out in the output is that the regions are
+ordered alphabetically from bottom to top. The visualization would be much more
+useful and readable if we could reorder the categories on the y-axis. 
+
+```{python}
+#| fig-cap: "Plot of the population of the largest 30 core-based statistical areas in the United States, showing their population from the 2021 American community survey."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("reorder(name, pop)", "pop"))
+    + geom_col()
+    + coord_flip()
+)
+```
+
+This function can be included in other aesthetics, including color, in
+order to change the order of the categories in the corresponding legend.
+
+## Statistics
+
+All of the geometries we have seen so far directly visualize the rows in the
+dataset, with one element in the output corresponding to one row in the data.
+There are several geometries that start by computing summary statistics before
+doing the plotting. The aesthetics correspond to the data summarization process,
+rather than the direct elements in the output. Let's see a few of the most
+common examples.
+
+We can use the `geom_smooth()` geometry, along with the option `method="lm"`,
+to add a line of best fit to the dataset. The default adds confidence bound,
+which we will turn off in the following code by setting `se=False`.
+
+```{python}
+#| fig-cap: "Relationship between population and household median income."
+(
+    cities
+    .dsst.to_ggplot(aes("pop", "hh_income_median"))
+    + geom_point()
+    + geom_smooth(method="lm", se=False)
+)
+```
+
+We can produce more complex, non-linear smoothing curves by using `geom_smooth`
+with no additional parameters.
+
+A boxplot allows us to see the relationship between a categorical variable and
+a continuous one. For each value of the categorical variable, we plot the 25th,
+50th, and 75th percentiles of the data as a box and a solid line. A pair of lines,
+called "whiskers", extend outward to indicate where most of the rest of the data lives. Outliers are plotted with individual point. Often this will involve using
+`reorder()` and `coord_flip`. Below is an example showing the income medians
+across each division of the cities data.
+
+```{python}
+#| fig-cap: "Relationship between population and household median income."
+(
+    cities
+    .dsst.to_ggplot(aes("reorder(division, hh_income_median)", "hh_income_median"))
+    + geom_boxplot()
+    + coord_flip()
+)
+```
+
+Certain statistics-based geometies create the y-aesthetic directly from the data.
+These are used to show the univariate distribution of a variable in our dataset.
+For example, a bar plot using `geom_bar` takes a categorical variable as a single
+aesthetic and counts the number of values in each category. The default colors
+are hard to read, so we change their colors, while also flipping the coordinates
+to make the labels avoid running into one another. Finally, we can use a special
+call to `reorder` to display the results in order of frequency.
+
+```{python}
+#| fig-cap: "Histogram plot of the household median income."
+(
+    cities
+    .dsst.to_ggplot(aes("reorder(division, division, len)"))
+    + geom_bar(fill="white", color="black")
+    + coord_flip() 
+)
+```
+
+To summarize the distribution of a numeric variable, the equivalent of a bar 
+plot is a histogram, which we can create with `geom_histogram`. The output is
+easiest to interpret if we set the values `binwidth` and `boundary` to understand
+the width of each bin and where the bins offset from zero. For example, in the
+code example below we create histograms that align neatly in groups of 5000. The
+output shows how many cities fall within each set.
+
+```{python}
+#| fig-cap: "Histogram plot of the household median income."
+(
+    cities
+    .dsst.to_ggplot(aes("hh_income_median"))
+    + geom_histogram(fill="white", color="black", binwidth=5000, boundary=0)
+)
+```
+
+We can also simply set `bins=<int>` to instead define the total number of bins.
+This is easier to quickly create results without understanding the scale of the
+data. However, the counts are a bit more difficult to directly understand.
+
+An alternative to a histogram is a density plot. This attempts to model, rather
+than justing counting, the distribution of a continuous variable. There is an
+option called `adjust` that is equal to 1 by default that controls how smooth the
+distribution is. Higher values are more smooth and lower values more closely 
+fit the data. Using different values can be helpful to find the one that best
+explains the relationship you are interested in. 
+
+```{python}
+#| fig-cap: "Density plot of the household median income."
+(
+    cities
+    .dsst.to_ggplot(aes("hh_income_median"))
+    + geom_density(fill="white", color="black", adjust=0.8)
+)
+```
+
+All of the statistics-based geometries in the section can take an aesthetic called
+`group` or `color` that causes the summaries to be done seperately for each 
+unique value of the group or color. This quickly gets very messy and is only 
+advised when there are a small (at most 4-5) groups.
+
+## Scales
+
+Python makes many choices for us automatically when creating any plot.
+In our example above, in which we set the color
+of the points to follow another variable in the dataset, Python handles the
+details of how to pick the specific
+colors and sizes. It has figured how large
+to make the axes, where to add tick marks, and where to draw grid lines.
+Letting Python deal with these details is convenient because it frees us up to
+focus on the data itself. Sometimes, such as when preparing to produce plots
+for external distribution, or when the default are particularly hard to
+interpret, it is useful to manually adjust these details. This is exactly what
+scales were designed for.
+
+Each aesthetic within the grammar of graphics is associated with a scale.
+Scales detail how a plot should relate aesthetics to the concrete, perceivable
+features in a plot. For example, a scale for the `x` aesthetic will describe
+the smallest and largest values on the x-axis. It will also code information
+about how to label the x-axis. Similarly, a color scale describes what colors
+corresponds to each category in a dataset and how to format a legend for the
+plot. In order to change or modify the default scales, we add an additional
+function to the code. The order of the scales relative to the geometries
+do not effect the output; by convention, scales are usually grouped after the
+geometries.
+
+For example, a popular alternative to the default color palette shown in our
+previous plot is the function `scale_color_cmap_d()`. It constructs a set of
+colors that is color-blind friendly, looks nice when printed in black and
+white, and displays fine on bad projectors. After specifying that the color of
+a geometry should vary with a column in the dataset, we specify this
+color scale by adding the function as an extra line in the plot. An example is
+shown in the following code.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, the points color based on the quadrant in which the city is found in the United States, with a color-blind friendly color scale."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="quad"))
+    + scale_color_cmap_d()
+)
+```
+
+The output shows that the colors are now
+given by a range from dark purple to bright yellow in place of the rainbow of
+colors in the default plot. As with the categories in the bar plot, the
+ordering of the unique colors is given by putting the categories in alphabetical
+order. Changing this requires modifying the dataset before passing it to the
+plot, something that we will discuss in the next chapter. Note that the `_d`
+at the end of the scale function indicates that the colors are used to create
+a set of mappings for a character variable (it stands for "discrete").
+There is also a complimentary
+function `scale_color_cmap()` that produces a similar set of colors when 
+making the color of the points change according to a numeric variable. The
+code below demonstrates the continuous case, where the population is treated
+as a numeric variable.
+
+```{python}
+#| eval: false
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, the points color based on population using a color-blind friendly color scale."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="pop"))
+    + scale_color_cmap()
+)
+```
+
+Many other scales exist to control a variety of aesthetics. For example, 
+`scale_size_area` can be used to make the size of the points proportional to
+one of the other columns in a dataset. There are also several scales to control
+the x and y axes. For example, we can add `scale_x_log10()` and
+`scale_y_log10()` to a plot to produce values on a logarithmic
+scale, which can be very useful when working with heavily skewed datasets. We
+will use this in later chapters as needed. 
+
+The default scale for the x-axis is called `scale_x_continuous`. A corresponding
+function `scale_y_continuous` is the default for the y-axis. Adding these to
+a plot on their own has no visible effect. However, there are many helpful 
+optional arguments that we can provide to these functions that change the way a
+plot is displayed. Setting `breaks` within one of these scales tells Python the 
+number of labels to put on the axis. Usually we use a helpful function to set
+these, such as `breaks_width`. We can set the value `limits` to a pair
+of numbers  in order to describe the starting and ending range on a plot. Below
+is the code to produce a plot which shows the
+same data as our original scatter plot, but now with modified grid lines, axis
+labels, and vertical range.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, we adjust the standard breaks and limits on the x- and y-axes."
+(
+    cities_sml
+    .dsst.to_ggplot()
+    + geom_point(aes(x="density", y="rent_1br_median"))
+    + scale_x_continuous(breaks=breaks_width(100))
+    + scale_y_continuous(breaks=True, limits=(0, 3000))
+)
+```
+
+Finally, there are two special scale types that can be useful for working
+with colors. In some cases we may already have a column in our dataset that
+explicitly describes the color of an observation; here, it would make sense to
+use these colors directly. To do that, we can add the scale
+`scale_color_identity` to the plot. Another type of scale that can be useful
+for colors is `scale_color_manual`. Here, it is possible to describe exactly
+which color should be used for each category. Below is the syntax for producing
+manually defined colors for each region in the cities dataset.
+
+```{python}
+#| eval: false
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="quad"))
+    + scale_color_manual(values={
+        "NC": "lightblue",
+        "NE": "navy", 
+        "S": "peachpuff",
+        "W": "wheat"
+    })
+)
+```
+
+Using manual colors is generally advisable in the case where there are
+well-known colors associated with the groups in the dataset. For example, when
+plotting data about political parties it may be helpful to use the colors
+traditionally associated with each party. The documentation for plotnine
+includes additional ways to customize visualizations using a variety of 
+alternative scales.
+
+## Multiple Datasets
+
+So far, we have seen how we can create visualizations using multiple layers 
+with a single dataset. It is also possible to use different datasets in each
+layer by defining the `data=` argument for a specific geometry. Before passing
+the dataset to the data arguments, we need to apply the `.to_pandas()` to convert
+the dataset to the correct form for plotnine. When setting the data argument
+for a geometry this changes only the one selected geometry; all over geometries
+will continue with the default.
+
+One common example of when to do this is when we want to highlight a subset of
+points within a larger dataset.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, highlighting those cities in the North East (NE) quadrant."
+cities_ne = cities_sml.filter(c.quad == "NE")
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(alpha=0.2)
+    + geom_point(color="salmon", data=cities_ne.to_pandas())
+    + geom_text(
+        aes(label="name"),
+        color="salmon",
+        nudge_y=20,
+        size=8,
+        data=cities_ne.to_pandas()
+    )
+)
+```
+
+This approach makes it easy to highlight the relationship between one subset of
+the data and the larger dataset.
+
+## Facets
+
+Another way to show differences across groups of a categorical variable are 
+through facets. These create a grid of small plots where the data is seperated
+out by one or two variables. This is done by adding the `facet_wrap()` function
+with the grouping variable to the plot. Often, as in the example below, we will
+add color by the grouping variable with the legend turned off to help visually
+guide which data is in each facet.
+
+```{python}
+(
+    cities
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="division"), show_legend=False)
+    + facet_wrap("division")
+)
+```
+
+There is a useful option called `space` that can be set to "fixed" (default),
+"free_x", "free_y", or "free" to control whether each subplot has the same
+scale. The function `facet_grid` allows for supplying two variables that will
+be arranged across the rows and columns.
+
+Facets can be very power and useful to make certain kinds of relationships more
+readable and your outputs very professional looking. However, take care in using
+them as most people getting started in data science have a tendancy to
+significantly overuse facets. Typically, they are best when we have only a small
+set of categories and have already used all of the other tricks in the sections
+above to visualize the patterns in the data.
+
+## Labels and Themes
+
+Throughout this chapter, we have seen a number of ways to create and modify
+data visualizations. One thing that we did not cover was how to label our axes.
+While many data visualization guides often stress the importance of labeling
+axes, it is often best to simply use the default labels provided by Python during
+the exploratory phase of analysis. These are useful for a number of reasons.
+First, they require minimal effort and make it easy to tweak axes, variables,
+and other settings without spending time tweaking with the labels. Secondly,
+the default labels use the variable names in our dataset. When writing code
+this is exactly what we need to know about a variable to use it in additional
+plots, models, and data manipulation tasks. Of course, once we want to
+present our results to others, it is essential to provide more detailed
+descriptions of the axes and legends in our plot. Fortunately, these can be 
+added directly using the grammar of graphics.
+
+In order to change the labels in a plot, we can use the `labs` function as an
+extra part of our plot. Inside the function, we assign labels to the names of
+aesthetic values that we want to describe. Leaving a value unspecified will
+keep the default value in place. Labels for the x-axis and y-axis will be placed on
+the sides of the plot. Labels for other aesthetics such as size and color will
+be placed in the legend. We can also add `title`, `subtitle`, and a `caption`
+value to the `labs` command to add addition information to describe the plot
+as a whole. Here is an example of our scatter plot with color that includes a
+variety of different labels.
+
+```{python}
+#| fig-cap: "Plot of the largest 30 core-based statistical areas in the United States, showing their density and the median price to rent a one-bedroom apartment from the 2021 American community survey. Here, we add custom labels and titles to the plot."
+(
+    cities_sml
+    .dsst.to_ggplot(aes("density", "rent_1br_median"))
+    + geom_point(aes(color="quad"))
+    + labs(
+        x="Density (people per km^2)",
+        y="Median Rent, 1BD Apartment (USD)",
+        color="Quadrant",
+        title="Relationship of City Density and Housing Costs",
+        subtitle="U.S. Core-based Statistical Areas",
+        caption="Data from the United States Census Bureau"
+    )
+)
+```
+
+Another way to prepare our graphics for distribution is to modify the *theme*
+of a plot. Themes effect the way that the plot elements such as the axis labels,
+ticks, and background look. By default throughout this book, we have set the
+default plot to `theme_minimal`. We think that this is a great choice for the
+exploration of a dataset. As the name implies, it removes most of the clutter
+of other choices while keeping grid lines and other visual cues to help with
+interpretation. When presenting information for external publication, we 
+often prefer to use a theme that is based on the work of
+Edward Tufte, a well-known scholar in the field of data visualization.
+To set the theme, we can add `theme_minimal()` or another theme function
+to our plot, as in the example below.
+
+```{python}
+# Set minimal theme as default
+theme_set(theme_minimal())
+```
+
+Now, whenever we construct a plot it will use the newly assigned theme.
+Minimal themes are designed to use as little "ink" as possible, thus focusing
+the reader on the data [@tufte1987]. They can be a bit too minimal when
+first exploring the dataset, but can be a great tool for presenting our
+results. Again,
+there are many resources online to customize according to our needs.
+
+## Best Practices
+
+While the focus of this chapter has been how to create certain graphics, it will
+be helpful to have a few guiding principles about what graphics to create for 
+certain applications. These are all general best practices that you may find 
+nesissary to break for specific tasks.
+
+- Use barplots, histograms, and density plots to understand the distribution of
+a single variable.
+- Use scatter plots (points) and boxplots to understand the relationship between
+two variables. 
+- Use scatter plots with text labels to understand individal data points, either
+as a whole or in relationship to a larger set.
+- Only use variable color scales when you have already made use of the x- and
+y-aesthetics as much as possible. 
+- Size and color for continuous variables should be used as an extra element, not
+the primary one. Do not use size for categorical variables.
+- Color and shape should only be used when we have a small set of categories.
+The exact cut-off depends on the overall datasize and application, but 8 is a 
+good rough number.
+- Line plots should be reserved for the case where a single quantity is measured
+over time, space, or another continuous variable.
+
+The best way to further understand what kind of plots to make for applications,
+and even when to break these rules, is to see a lot of examples. We will try to
+do this through the remainder of this text.
+
+## Coming from R
+
+There is a relatively small gap between R's ggplot2 package and plotnine. The
+latter was intentionally created to get as close as possible to the R version 
+within the Python language. The only differences are that we need to put all
+variable names in quotes, the entire code block is in a set of parantheses, and
+we put the plus sign at the start of the line rather than the end. The placement
+of the plus signs at the start helps avoid many common errors and make it 
+easier to comment out particular lines of code when testing things out.
+
+## References {-}

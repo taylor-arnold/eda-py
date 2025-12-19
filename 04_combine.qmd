@@ -1,0 +1,361 @@
+# EDA III: Restructuring Data {#sec-ch04}
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+```
+
+## Introduction
+
+In Chapter 2, we learned how to use data operations to modify a
+dataset within Python. These modifications included taking a subset of a
+DataFrame, such as filtering to a subset of the rows or selecting a reduced set
+of columns. We saw how to add new columns and how to rearrange the rows of
+a dataset by sorting by one or more of the columns. We also investigated ways 
+of grouping and summarizing our data, to create an entirely new set of summary
+statistics that aggregate the original dataset at different levels of 
+granularity. Along the way, we saw how these modifications can help create 
+more informative data visualizations, particularly when there is too much data
+to label every row as a point on a single plot. In this chapter, 
+we will continue to see how to modify data using increasingly advanced
+techniques. To start, we will investigate how to combine information from two
+different data tables. Then, we proceed to data pivots, a relatively complex but
+powerful method for modifying data. We start as always by loading the modules
+and data.
+
+```{python}
+import numpy as np
+import polars as pl
+import sklearn
+import statsmodels.formula.api as smf
+import torch
+
+from dsst import Path
+from mizani.breaks import breaks_width
+from plotnine import *
+from polars import col as c
+
+theme_set(theme_minimal())
+
+cities = pl.read_csv("data/acs_cbsa.csv")
+cities_sml = cities.select("name", "geoid", "pop", "density")
+food_prices = pl.read_csv("data/food_prices.csv")
+```
+
+Notice that all of the methods we need here are already available in polars.
+
+## Primary and Foreign Keys
+
+Primary keys are the core concepts that we need to be able to understand how to
+combine two datasets in Python. A *primary key* consists of one or more columns
+that can uniquely and minimally identify a row of data. For example, in our
+`cities` dataset the column `geoid` is a primary key. The column `name` might
+appear to be a primary key, but there are some duplicates, with several CBSA
+regions having the same (short) name.
+
+In database theory a disctinction is made between *candidate keys* (any set of
+one or more columns that could serve as a primary key) and the specific primary
+key choosen for a table. This distinction is less applicable to data science work,
+where we will use the term primary key to refer to any possible way of identifying
+a row in our dataset.
+
+A *foreign key* is a primary key for one table that is contained on another
+table. For example, we might have a dataset of customers, with one column 
+indicating to `geoid` of the city in which they live. The primary way we will
+join together multiple tables is by associating the primary key in one table with
+the matching foreign in another. Notice that the difference between primary and
+foreign is the table that we are referencing, not the information itself. The
+`geoid` is both a primary key (on the cities dataset) and a foreign key (on the
+dataset of customers). The connection between these two tables is called a
+*relation*. This is where we get the name *relational database*.
+
+## Joining by Relation
+
+We will start with an abstract example before turning to a specific example with
+actual datasets in Python. Assume that we have two tables called
+`table_one` and `table_two`. The column `key_col` is present in both tables. It
+is a primary key in `table_two` and a foreign key in `table_one`. This means that
+it has a single unique row associated with it in the second table but possibly
+many different instances in table one.
+
+In order to join the information in these two tables, we use the `.join()`
+method of the table containing the foreign key. The argument include the
+second dataset as well as the name of the key that we use to combine the
+tables. 
+
+```{python}
+#| eval: false
+(
+    table_one
+    .join(table_two, on="key_col")
+)
+```
+
+Assuming our data is correctly organized, the output will be a dataset with the
+same number of rows in `table_one` where the first set of column will also match
+`table_one`. Following these original columns will be a version of all of the
+columns in `table_two` corresponding to the matching values of our key.
+
+Often, some of the values in `table_one` will not have a matching value in 
+`table_two`. When that is the case, the default is to remove rows that do not
+match. This is called an *inner join*. An alternative is to fill the missing
+columns with `null` values, which results in a *left join*.
+We can indicate this to Python as follows:
+
+```{python}
+#| eval: false
+(
+    table_one
+    .join(table_two, on="key_col", how="left")
+)
+```
+
+There are several other modifications that we will see with the basic syntax.
+For example, if our key has multiple columns we can pass a list to `on` instead
+of a single value. If the key has different names in the two tables (which is
+often the case), we can describe these with `left_on` (first table) and
+`right_on` (second table). The terminology of left versus right is quite literal
+in our code: the left table name is to the left of the right table name.
+
+Note that Python will gladly let you join on any set of columns that match between
+the two tables. The results can be surprising, and possibly very large, if we
+are not sure that the join column(s) are a primary key in one of the tables. 
+Avoid doing joins that do not following the pattern here (foreign key in the left
+table and primary key in the right table).
+
+## Join Examples
+
+The code outline in the previous section should make more sense as we see some
+examples with actual datasets. To do this, we need to load multiple datasets
+that we can use to join together. To start, we'll create a smaller version of
+the cities dataset. Remember that the Core-Based Statistical Areas data is census
+data from the American Communities Survey aggregated to economic centers, rather
+than political divisions. We will make a smaller version of the CBSA dataset
+called `cbsa_sml` (same number of rows but only a subset of the columns) to
+make the subsequent output easier to read.
+
+```{python}
+cities = pl.read_csv("data/acs_cbsa.csv")
+cities_sml = cities.select('name', 'geoid', 'pop', 'density')
+cities_sml
+```
+
+Each city region can cross over state boundaries. In the code block below,
+we will read into Python a table that indicates which state(s) every
+region overlaps, and the proportion (in terms of population) that each
+region overlaps into a given state. The table lists a unique identifier for
+the city, the two-letter state code, and the proportion (a number from 0 to 1)
+of people living in the region that are residents in the given state.
+
+```{python}
+lookup = pl.read_csv("data/acs_cbsa_to_state.csv")
+lookup
+```
+
+This dataset has `geoid` column that is a primary key in the `cities` dataset,
+and therefore this is a foreign key in the `lookup` table. Let's use the syntax
+from the previous section to join these two.  Note that the join takes
+place on the entire dataset.
+
+```{python}
+(
+    lookup
+    .join(cities_sml, on="geoid")
+)
+```
+
+We see that the output has the same rows as the input, and contains the same 
+columns in `lookup`, completely unchanged. There are additional columns, though,
+added to the right that come from the matching value of the `geoid`. As with the
+other data method we use, the `.join()` method returns a new dataset without
+modifying the original data. We would need to save the output if we wanted to 
+work further with the results.
+
+As noted above, we can add the option `how=` with the values "inner" (default),
+"left", "right", or "outer" to indicate what should happen when keys are only
+in one table or the other. Left joins retain all keys from the first ("left")
+table, right joins from the second ("right") table, and outer join retains all
+of the keys. When there is no matching value in the other table, `null` values
+are filled in. The default "inner" is often a choice to avoid these missing 
+values.
+
+Another usage of a key-based join is to determine which elements match between
+one table and another without adding any extra columns. These are called
+filtering joins because they act like the `.filter` method in the sense that the
+select a subset of rows. There are two variants: a semi-join retains only those
+rows that have a match in the second table and an anti-join retains only those
+rows that are not in the second table. Below is an example of using a semi-join
+on our cities data.
+
+```{python}
+(
+    lookup
+    .filter(c.state == "VA")
+    .join(cities_sml, on="geoid", how="semi")
+)
+```
+
+When there is only a single key, the semi and anti-join can be replaced by a 
+call to `isin`. The real power comes when there are multiple keys and we want to
+know if a specific combination of keys matches (or not) those found in
+another table.
+
+## Conditional Joins
+
+In this section we will introduce two additional kinds of conditional joins that
+will be helpful when working with certain kinds of complex data. Both of these
+allow us to join by relationships between keys that do no require values to be
+exactly equal to one another. To start, let's create two subsets of our cities
+data, seperating out the cities in the Northeast and the West coast, sorting by
+population, and selecting only cities on the west coast with more than 1 million
+residents.
+
+```{python}
+cities_ne = cities.filter(c.quad == "NE").sort(c.pop).select(c.name, c.pop)
+cities_w = cities.filter(c.quad == "W").sort(c.pop).select(c.name, c.pop)
+cities_w = cities_w.filter(c.pop > 1)
+```
+
+The function `.join_asof` allows us to combine two datasets based on the nearest
+match in the second (right) dataset for each row in the first (left) based on the
+numeric values in a pair of columns. It always returns a dataset with the same
+number of rows as the first (left) dataset. The function is optimized to do this
+quickly even for large datasets; in order to do so, it requires that both datasets
+be sorted by the join key before being called. Below is example where we 
+associate each of the West-Coast cities with the nearest Northeastern city in
+terms of population. We set `coalesce=False` to ensure that the population of the
+second city is retained in the output.
+
+```{python}
+(
+    cities_w
+    .join_asof(cities_ne, on="pop", strategy="nearest", coalesce=False)
+)
+```
+
+The original motivation of the `.join_asof` method was to join together two 
+time series datasets. The idea being that we might want to know the current
+(in other words, most recent) value from one table in terms of another. This
+is the reason for the name of the function as well as the fact that it uses the
+strategy called "backward" by default to find the nearest value in the second
+datasets that is less than (or backwards in a temporal sense) the value in the
+first. We can set this to forward to look in the other direction, or "nearest"
+as in the example above to simply find the closest value. It is also possible to
+add additional keys through the options `by`, `by_left` or `by_right` that are
+required to be matched exactly before doing the nearest search. These must also
+be pre-sorted for the function to work.
+
+If we need to do more exotic kinds of joins between two tables we can use the 
+method `.join_where`. It takes one or more expressions in the format of the 
+`.filter` method to explain exactly what pairs of rows to keep in the two 
+joined dataset. In order to describe columns that have the same name between the
+two datasets, use the suffix `_right` to refer to the second one.
+
+```{python}
+(
+    cities_w
+    .join_where(
+        cities_ne,
+        (c.pop - c.pop_right).abs() < 0.5
+    )
+)
+```
+
+This method can be slow because it needs to manually check every combination of
+the rows in the two datasets. However, it is very powerful and useful when
+combining two datasets of reasonable size in a complex way.
+
+## Units of Observation
+
+When designing a way of storing tabular data, often we have to make decisions about whether we prefer a large number of rows and a smaller number of columns, or a large number of columns and a smaller number of rows. A related decision, particularly when choosing a format with more columns, is what information to store in columns versus rows. In some cases these will have clear, obvious answers. In others there will be trade-offs regarding which types of analyses are easiest and hardest to perform with the data. Let's work through an example.
+
+Assume that you are a biologist tracking the heights of 100 plants over the next 14 days. There are several different ways that this data could be collected. We could have each day's measurements in a column and each plant be a row. We could have each plant be a column and each day be a row. Or, we could have a row for each combination of plant and day, with `100*14=1,400` rows and three columns (plant ID, day ID, and height).
+
+A core data-science concept will help us distinguish the three cases above. A *unit of observation* is the entity about which data are collected and recorded in a dataset. In other words, it is the 'who' or 'what' that each row of the table represents. In the example with one row for each plant and one column for each day, the unit of observation is a *plant*. In the example with one row for each day and one column for each plant, the unit of observation would be a *day*. In the final example, the one with 1,400 rows, we will say that the unit of observation is *plant × day* (we say "plant crossed with day"), by which we mean that each row corresponds to a unique combination of one plant and one day. The key takeaway here is that once we have picked the unit of observation, there is only a single way to construct our data table. Choosing the right unit of observation for our data will be a central concern in the next chapter.
+
+It is helpful to notice that the idea of unit of observation is closely linked to that of a primary key. A primary key needs, by definition, to uniquely identify the 'what' of the unit of observation. For example, a primary key for a table where the unit of observation is a plant needs to be able to uniquely identify a plant. Likewise, a table with a *plant × day* unit of observation needs a key that uniquely identifies both the plant and the day.
+
+## Pivot and Unpivot
+
+Sometimes the unit of observation that a data table is stored in does not match the unit of observation needed for our analysis. If the stored format uses a compound unit of observation, we can simplify it by using an aggregation to remove one or more components. For example, we could group a *plant × day* table by the plant ID and calculate summary statistics (such as the maximum height over all days) to generate a dataset with *plant* as the unit of observation. While aggregations are useful, by design they remove information present in the original dataset. 
+
+Other times, we want to restructure the unit of observation without losing (or adding) any information—we simply need the data in a different shape for a particular analysis or visualization. To do this, we can use one of two additional data manipulation functions.
+
+Consider the `food_prices` dataset, of which we will show the first rows below. The unit of observation here is *year*, with the food items themselves stored in the columns.
+
+```{python}
+food_prices = pl.read_csv("data/food_prices.csv")
+food_prices
+```
+
+We could have stored this dataset in a format where the unit of observation was *year × item*, with three columns and a large number of rows. What if we want to work with the data in this format? For instance, if we wanted to create a line plot showing price trends over time with one line per food item, we would need this long format. Thankfully, we can convert our dataset using the `.melt()` method, for which we specify the columns used for the IDs and the names that the original columns get transformed into. Here is an example using the food prices dataset:
+
+```{python}
+fp_long = (
+    food_prices
+    .unpivot(index="year", variable_name="item", value_name="price")
+)
+fp_long
+```
+
+Now, what if we want to go the other way around? That is, we have the version of the food prices data (`fp_long`) but want to go back to the version with food items in the columns. This can be achieved by using the `.pivot()` method, which requires specifying the index, columns column, and values column. We also reset the index to make the output look just like our original version (with the exception of the ordering of the columns).
+
+```{python}
+(
+  fp_long
+  .pivot(index="year", on="item", values="price")
+)
+```
+
+The `.melt()` and `.pivot()` methods are powerful tools for data manipulation and constitute the final major methods that we need for manipulating tabular datasets. While they may at first glance seem straightforward (and should, at least in theory), care needs to be taken when using them to create new formats of data, as they can easily generate subtle errors. The best practice is to think carefully about the unit of observation you need from the start and structure your data accordingly. Use these reshaping functions when necessary, but avoid unnecessary back-and-forth transformations that can introduce mistakes.
+
+## Expand List Columns
+
+A final type of transformation arises when we have multiple elements inside of
+a single cell in a table. This usually only occurs after some data cleaning
+step that we have done to the data, rather than as a raw input from a CSV file.
+For example, the function `str.split`, which we will learn more about in the
+next chapter, can split the text from one column in a data frame into parts.
+Providing an empty string splits the input into individual characters. Below is
+an example.
+
+```{python}
+(
+    cities_sml
+    .with_columns(
+        letters = c.name.str.split("")
+    )
+)
+```
+
+It is hard to work with this structure. Often the best way to simplify the data
+format with list elements is to unravel the list, duplicating all of the other 
+columns. The method to do this is `.explode`, to which we give the column(s) that
+we want to unravel.
+
+```{python}
+(
+    cities_sml
+    .with_columns(
+        letters = c.name.str.split("")
+    )
+    .explode(c.letters)
+)
+```
+
+The term "explode" warns us that the size of the resulting dataset can be very
+large, particularly if we unravel multiple columns at once.
+
+## Coming from R or Pandas
+
+If you are familiar with joins and pivots in R's dplyr or within Pandas, the code
+here should be relatively familiar with the exception of the specific defaults and
+names of arguments. What makes these difficult are the concepts, not the code, and
+those are what do not change between the implementations. One thing that all
+users should be careful of is a subtle difference between these functions and
+those seen in Chapter 2. Joins and pivots use variable names in quotations, much
+like the visualization code, rather than the `c.` syntax that we saw in the other
+data transformation methods. 
+
+## References {-}

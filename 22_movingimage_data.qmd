@@ -1,0 +1,6 @@
+# Moving Images {#sec-ch2}
+
+```{python}
+#| include: false
+
+```
