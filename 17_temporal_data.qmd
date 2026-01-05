@@ -1,0 +1,6 @@
+# Temporal Data {#sec-temporal}
+
+```{python}
+#| include: false
+
+```

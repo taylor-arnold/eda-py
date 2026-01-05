@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.7.32">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Taylor Arnold">
+
+<title>22&nbsp; Datasets – Exploratory Data Analysis in Python</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./21_notes.html" rel="prev">
+<link href="./owl_explore.png" rel="icon" type="image/png">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-37eea08aefeeee20ff55810ff984fec1.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-25064e4154141e7ea34817c6f1220590.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar floating quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./21_notes.html">Part V: Notes</a></li><li class="breadcrumb-item"><a href="./22_datasets.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Datasets</span></a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+    <div class="sidebar-title mb-0 py-0">
+      <a href="./">Exploratory Data Analysis in Python</a> 
+        <div class="sidebar-tools-main">
+    <a href="https://github.com/taylor-arnold/eda-py" title="Source Code" class="quarto-navigation-tool px-1" aria-label="Source Code"><i class="bi bi-github"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
+</div>
+    </div>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Welcome</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false">
+ <span class="menu-text">Part I: Core</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01_intro.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">1</span>&nbsp; <span class="chapter-title">Introduction</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02_modify.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">2</span>&nbsp; <span class="chapter-title">EDA I: Organizing Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03_graphics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">3</span>&nbsp; <span class="chapter-title">EDA II: Visualizing Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04_combine.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">4</span>&nbsp; <span class="chapter-title">EDA III: Restructuring Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05_collect.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">5</span>&nbsp; <span class="chapter-title">EDA IV: Collecting Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Part II: Programming</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06_program.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Programming</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07_strings.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">7</span>&nbsp; <span class="chapter-title">Strings</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08_dataformats.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Data Formats</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09_requests.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Requests</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Part III: Models</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10_inference.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">10</span>&nbsp; <span class="chapter-title">Inference</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11_supervised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">11</span>&nbsp; <span class="chapter-title">Supervised Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12_unsupervised.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">12</span>&nbsp; <span class="chapter-title">Unsupervised Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13_deeplearning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">13</span>&nbsp; <span class="chapter-title">Deep Learning</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14_cnnwordvec.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">14</span>&nbsp; <span class="chapter-title">CNNs and Word2Vec</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15_transferlearn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">15</span>&nbsp; <span class="chapter-title">Transfer Learning</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Part IV: Applications</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth1 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./16_spatial_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">16</span>&nbsp; <span class="chapter-title">Spatial Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./17_temporal_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">17</span>&nbsp; <span class="chapter-title">Temporal Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./18_network_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">18</span>&nbsp; <span class="chapter-title">Network Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./19_textual_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">19</span>&nbsp; <span class="chapter-title">Textual Data</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./20_image_data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">20</span>&nbsp; <span class="chapter-title">Image Data</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Part V: Notes</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./21_notes.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Notes</span></span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./22_datasets.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Datasets</span></span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#setup" id="toc-setup" class="nav-link active" data-scroll-target="#setup"><span class="header-section-number">22.1</span> Setup</a></li>
+  <li><a href="#countries-data" id="toc-countries-data" class="nav-link" data-scroll-target="#countries-data"><span class="header-section-number">22.2</span> Countries Data</a></li>
+  <li><a href="#food-items" id="toc-food-items" class="nav-link" data-scroll-target="#food-items"><span class="header-section-number">22.3</span> Food Items</a></li>
+  <li><a href="#majors-and-salary" id="toc-majors-and-salary" class="nav-link" data-scroll-target="#majors-and-salary"><span class="header-section-number">22.4</span> Majors and Salary</a></li>
+  <li><a href="#criterion-films" id="toc-criterion-films" class="nav-link" data-scroll-target="#criterion-films"><span class="header-section-number">22.5</span> Criterion Films</a></li>
+  <li><a href="#fifty-years-of-movies" id="toc-fifty-years-of-movies" class="nav-link" data-scroll-target="#fifty-years-of-movies"><span class="header-section-number">22.6</span> Fifty Years of Movies</a></li>
+  <li><a href="#rva-flights" id="toc-rva-flights" class="nav-link" data-scroll-target="#rva-flights"><span class="header-section-number">22.7</span> RVA Flights</a></li>
+  <li><a href="#what-we-eat-in-america" id="toc-what-we-eat-in-america" class="nav-link" data-scroll-target="#what-we-eat-in-america"><span class="header-section-number">22.8</span> What We Eat in America</a></li>
+  <li><a href="#inference-data" id="toc-inference-data" class="nav-link" data-scroll-target="#inference-data"><span class="header-section-number">22.9</span> Inference Data</a></li>
+  <li><a href="#keylogging-data" id="toc-keylogging-data" class="nav-link" data-scroll-target="#keylogging-data"><span class="header-section-number">22.10</span> Keylogging Data</a></li>
+  <li><a href="#us-metropolitan-regions" id="toc-us-metropolitan-regions" class="nav-link" data-scroll-target="#us-metropolitan-regions"><span class="header-section-number">22.11</span> US Metropolitan Regions <img style="height:0.8em; width: auto" src="img/spatial.png"></a></li>
+  <li><a href="#france-covid-data" id="toc-france-covid-data" class="nav-link" data-scroll-target="#france-covid-data"><span class="header-section-number">22.12</span> France COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png"></a></li>
+  <li><a href="#italy-covid-data" id="toc-italy-covid-data" class="nav-link" data-scroll-target="#italy-covid-data"><span class="header-section-number">22.13</span> Italy COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png"></a></li>
+  <li><a href="#geographic-data" id="toc-geographic-data" class="nav-link" data-scroll-target="#geographic-data"><span class="header-section-number">22.14</span> Geographic Data <img style="height:0.8em; width: auto" src="img/spatial.png"></a></li>
+  <li><a href="#u.s.-storms" id="toc-u.s.-storms" class="nav-link" data-scroll-target="#u.s.-storms"><span class="header-section-number">22.15</span> U.S. Storms <img style="height:0.8em; width: auto" src="img/spatial.png"></a></li>
+  <li><a href="#shakespeare-plays" id="toc-shakespeare-plays" class="nav-link" data-scroll-target="#shakespeare-plays"><span class="header-section-number">22.16</span> Shakespeare Plays <img style="height:0.8em; width: auto" src="img/text.png"></a></li>
+  <li><a href="#wikipedia-authors" id="toc-wikipedia-authors" class="nav-link" data-scroll-target="#wikipedia-authors"><span class="header-section-number">22.17</span> Wikipedia Authors <img style="height:0.8em; width: auto" src="img/text.png"></a></li>
+  <li><a href="#amazon-reviews" id="toc-amazon-reviews" class="nav-link" data-scroll-target="#amazon-reviews"><span class="header-section-number">22.18</span> Amazon Reviews <img style="height:0.8em; width: auto" src="img/text.png"></a></li>
+  <li><a href="#imdb-reviews" id="toc-imdb-reviews" class="nav-link" data-scroll-target="#imdb-reviews"><span class="header-section-number">22.19</span> IMDb Reviews <img style="height:0.8em; width: auto" src="img/text.png"></a></li>
+  <li><a href="#ag-news" id="toc-ag-news" class="nav-link" data-scroll-target="#ag-news"><span class="header-section-number">22.20</span> AG News <img style="height:0.8em; width: auto" src="img/text.png"></a></li>
+  <li><a href="#fsa-owi-color-images" id="toc-fsa-owi-color-images" class="nav-link" data-scroll-target="#fsa-owi-color-images"><span class="header-section-number">22.21</span> FSA-OWI Color Images <img style="height:0.8em; width: auto" src="img/vision.png"></a></li>
+  <li><a href="#oxford-flowers" id="toc-oxford-flowers" class="nav-link" data-scroll-target="#oxford-flowers"><span class="header-section-number">22.22</span> Oxford Flowers <img style="height:0.8em; width: auto" src="img/vision.png"></a></li>
+  <li><a href="#caltech-ucsd-birds" id="toc-caltech-ucsd-birds" class="nav-link" data-scroll-target="#caltech-ucsd-birds"><span class="header-section-number">22.23</span> Caltech-UCSD Birds <img style="height:0.8em; width: auto" src="img/vision.png"></a></li>
+  <li><a href="#imagenet" id="toc-imagenet" class="nav-link" data-scroll-target="#imagenet"><span class="header-section-number">22.24</span> ImageNet <img style="height:0.8em; width: auto" src="img/vision.png"></a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./21_notes.html">Part V: Notes</a></li><li class="breadcrumb-item"><a href="./22_datasets.html"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Datasets</span></a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title"><span id="sec-datasets" class="quarto-section-identifier"><span class="chapter-number">22</span>&nbsp; <span class="chapter-title">Datasets</span></span></h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="setup" class="level2" data-number="22.1">
+<h2 data-number="22.1" class="anchored" data-anchor-id="setup"><span class="header-section-number">22.1</span> Setup</h2>
+<p>This is the standard setup code that we use to load the data science stack of modules used throughout the text.</p>
+<div id="2ce37a95" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> polars <span class="im">as</span> pl</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="countries-data" class="level2" data-number="22.2">
+<h2 data-number="22.2" class="anchored" data-anchor-id="countries-data"><span class="header-section-number">22.2</span> Countries Data</h2>
+<div id="48799fa6" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>countries <span class="op">=</span> pl.read_csv(<span class="st">"data/countries.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>countries.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 135
+Columns: 15
+$ iso          &lt;str&gt; 'SEN', 'VEN', 'FIN', 'USA', 'LKA', 'DOM', 'SGP', 'GAB', 'BGR', 'TZA'
+$ full_name    &lt;str&gt; 'Senegal', 'Venezuela, Bolivarian Republic of', 'Finland', 'United States of America', 'Sri Lanka', 'Dominican Republic', 'Singapore', 'Gabon', 'Bulgaria', 'Tanzania, United Republic of'
+$ region       &lt;str&gt; 'Africa', 'Americas', 'Europe', 'Americas', 'Asia', 'Americas', 'Asia', 'Africa', 'Europe', 'Africa'
+$ subregion    &lt;str&gt; 'Western Africa', 'South America', 'Northern Europe', 'Northern America', 'Southern Asia', 'Caribbean', 'South-eastern Asia', 'Middle Africa', 'Eastern Europe', 'Eastern Africa'
+$ pop          &lt;f64&gt; 18.932, 28.517, 5.623, 347.276, 23.229, 11.52, 5.871, 2.593, 6.715, 70.546
+$ lexp         &lt;f64&gt; 70.43, 76.18, 82.84, 79.83, 78.51, 74.35, 85.63, 68.68, 74.33, 68.59
+$ lat          &lt;f64&gt; 14.366667, 8.0, 65.0, 39.828175, 7.0, 18.8, 1.3, -0.683330555, 42.75, -6.306944444
+$ lon          &lt;f64&gt; -14.283333, -67.0, 27.0, -98.5795, 81.0, -70.2, 103.8, 11.5, 25.5, 34.853888888
+$ hdi          &lt;f64&gt; 0.53, 0.709, 0.948, 0.938, 0.776, 0.776, 0.946, 0.733, 0.845, 0.555
+$ gdp          &lt;i64&gt; 4871, 8899, 57574, 78389, 14380, 25663, 137906, 19543, 36211, 3924
+$ gini         &lt;f64&gt; 38.1, 44.8, 27.7, 47.7, 39.3, 39.6, null, 38.0, 40.3, 40.5
+$ happy        &lt;f64&gt; 50.93, 57.65, 76.99, 65.21, 36.02, 59.21, 66.54, 51.04, 55.9, 40.42
+$ cellphone    &lt;f64&gt; 66.0, 96.8, 156.4, 91.7, 83.1, 90.6, 145.5, 93.6, 137.1, 46.9
+$ water_access &lt;f64&gt; 54.93987, 95.66913, 99.44798, 99.72235, 90.77437, 86.1939, 100.0, 49.20331, 86.00395, 26.78297
+$ lang         &lt;str&gt; 'pbp|fra|wol', 'spa|vsl', 'fin|swe', 'eng', 'sin|sin|tam|tam', 'spa', 'eng|msa|cmn|tam', 'fra', 'bul', 'eng|swa'
+</code></pre>
+</div>
+</div>
+<div id="4dbe7161" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cellphone <span class="op">=</span> pl.read_csv(<span class="st">"data/countries_cellphone.csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cellphone.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3480
+Columns: 3
+$ iso  &lt;str&gt; 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG'
+$ year &lt;i64&gt; 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012
+$ cell &lt;f64&gt; 0.87978, 2.54662, 4.91711, 9.9133, 18.0167, 29.8268, 38.2289, 36.1187, 47.0152, 50.1967
+</code></pre>
+</div>
+</div>
+<div id="4dcba464" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>borders <span class="op">=</span> pl.read_csv(<span class="st">"data/countries_borders.csv"</span>)</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>borders.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 829
+Columns: 2
+$ iso          &lt;str&gt; 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AFG', 'AGO', 'AGO', 'AGO', 'AGO'
+$ iso_neighbor &lt;str&gt; 'IRN', 'PAK', 'CHN', 'TJK', 'TKM', 'UZB', 'COD', 'GAB', 'NAM', 'COG'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="food-items" class="level2" data-number="22.3">
+<h2 data-number="22.3" class="anchored" data-anchor-id="food-items"><span class="header-section-number">22.3</span> Food Items</h2>
+<div id="7a77be01" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>food <span class="op">=</span> pl.read_csv(<span class="st">"data/food.csv"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>food.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 61
+Columns: 17
+$ item        &lt;str&gt; 'Apple', 'Asparagus', 'Avocado', 'Banana', 'Chickpea', 'String Bean', 'Beef', 'Bell Pepper', 'Crab', 'Broccoli'
+$ food_group  &lt;str&gt; 'fruit', 'vegetable', 'fruit', 'fruit', 'grains', 'vegetable', 'meat', 'vegetable', 'fish', 'vegetable'
+$ calories    &lt;i64&gt; 52, 20, 160, 89, 180, 31, 288, 26, 87, 34
+$ total_fat   &lt;f64&gt; 0.1, 0.1, 14.6, 0.3, 2.9, 0.1, 19.5, 0.0, 1.0, 0.3
+$ sat_fat     &lt;f64&gt; 0.028, 0.046, 2.126, 0.112, 0.309, 0.026, 7.731, 0.059, 0.222, 0.039
+$ cholesterol &lt;i64&gt; 0, 0, 0, 0, 0, 0, 87, 0, 78, 0
+$ sodium      &lt;i64&gt; 1, 2, 7, 1, 243, 6, 384, 2, 293, 33
+$ carbs       &lt;f64&gt; 13.81, 3.88, 8.53, 22.84, 29.98, 7.13, 0.0, 6.03, 0.04, 6.64
+$ fiber       &lt;f64&gt; 2.4, 2.1, 6.7, 2.6, 8.6, 3.4, 0.0, 2.0, 0.0, 2.6
+$ sugar       &lt;f64&gt; 10.39, 1.88, 0.66, 12.23, 5.29, 1.4, 0.0, 4.2, 0.0, 1.7
+$ protein     &lt;f64&gt; 0.26, 2.2, 2.0, 1.09, 9.54, 1.82, 26.33, 0.99, 18.06, 2.82
+$ iron        &lt;i64&gt; 1, 12, 3, 1, 17, 6, 15, 2, 4, 4
+$ vitamin_a   &lt;i64&gt; 1, 15, 3, 1, 0, 14, 0, 63, 0, 12
+$ vitamin_c   &lt;i64&gt; 8, 9, 17, 15, 3, 27, 0, 317, 5, 149
+$ wiki        &lt;str&gt; 'apple', 'asparagus', 'avocado', 'banana', 'chickpea', 'green_bean', 'beef', 'bell_pepper', 'callinectes_sapidus', 'broccoli'
+$ description &lt;str&gt; 'A common, round fruit produced by the tree &lt;i&gt;Malus domestica&lt;/i&gt;, cultivated in temperate climates.', 'Any of various perennial plants of the genus &lt;i&gt;Asparagus&lt;/i&gt; having leaflike stems, scalelike leaves, and small flowers.', 'The large, usually yellowish-green or black, pulpy fruit of the avocado tree.', 'An elongated curved tropical fruit that grows in bunches and has a creamy flesh and a smooth skin.', 'An annual Asian plant (&lt;i&gt;Cicer arietinum&lt;/i&gt;) in the pea family, widely cultivated for the edible seeds in its short inflated pods.', 'A long, slender variety of green bean.', 'The meat from a cow, bull or other bovine.', '&lt;i&gt;Capsicum annuum&lt;/i&gt;, an edible spicy-sweet fruit, originating in the New World.', 'A crustacean of the infraorder &lt;i&gt;Brachyura&lt;/i&gt;, having five pairs of legs, the foremost of which are in the form of claws, and a carapace.', 'A plant, &lt;i&gt;Brassica oleracea var. italica&lt;/i&gt;, of the cabbage family, Brassicaceae; especially, the tree-shaped flower and stalk that are eaten as a vegetable.'
+$ color       &lt;str&gt; 'red', 'green', 'green', 'yellow', 'brown', 'green', 'red', 'green', 'red', 'green'
+</code></pre>
+</div>
+</div>
+<div id="07cb2017" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>diet <span class="op">=</span> pl.read_csv(<span class="st">"data/food_diet_restrictions.csv"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>diet.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 6
+Columns: 4
+$ food_group  &lt;str&gt; 'fruit', 'vegetable', 'grains', 'meat', 'fish', 'dairy'
+$ vegan       &lt;str&gt; 'yes', 'yes', 'yes', 'no', 'no', 'no'
+$ vegetarian  &lt;str&gt; 'yes', 'yes', 'yes', 'no', 'no', 'yes'
+$ pescatarian &lt;str&gt; 'yes', 'yes', 'yes', 'no', 'yes', 'yes'
+</code></pre>
+</div>
+</div>
+<div id="60672774" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>recipe <span class="op">=</span> pl.read_csv(<span class="st">"data/food_recipes.csv"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>recipe.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 10
+Columns: 3
+$ recipe     &lt;str&gt; 'Pot Roast', 'Pot Roast', 'Pot Roast', 'Pot Roast', 'Pot Roast', 'Pot Roast', 'Guacamole', 'Guacamole', 'Guacamole', 'Guacamole'
+$ ingredient &lt;str&gt; 'Beef', 'Carrot', 'Potato', 'Onion', 'Tomato', 'Bay Leaf', 'Avocado', 'Onion', 'Tomato', 'Lime'
+$ amount     &lt;i64&gt; 1200, 400, 1000, 500, 200, 5, 1000, 500, 500, 150
+</code></pre>
+</div>
+</div>
+</section>
+<section id="majors-and-salary" class="level2" data-number="22.4">
+<h2 data-number="22.4" class="anchored" data-anchor-id="majors-and-salary"><span class="header-section-number">22.4</span> Majors and Salary</h2>
+<div id="8b9528a0" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>major <span class="op">=</span> pl.read_csv(<span class="st">"data/majors.csv"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>major.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 8316
+Columns: 3
+$ major      &lt;str&gt; 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting', 'Accounting'
+$ percentile &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ earnings   &lt;f64&gt; 1.538733, 1.673857, 1.760265, 1.816639, 1.872135, 1.933803, 1.980822, 2.019701, 2.059812, 2.090352
+</code></pre>
+</div>
+</div>
+</section>
+<section id="criterion-films" class="level2" data-number="22.5">
+<h2 data-number="22.5" class="anchored" data-anchor-id="criterion-films"><span class="header-section-number">22.5</span> Criterion Films</h2>
+<div id="427ce6d5" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>film <span class="op">=</span> pl.read_csv(<span class="st">"data/criterion.csv"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>film.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1479
+Columns: 18
+$ imdb_id               &lt;str&gt; 'tt0012349', 'tt0012364', 'tt0013257', 'tt0014429', 'tt0014624', 'tt0015634', 'tt0015768', 'tt0015841', 'tt0016142', 'tt0017075'
+$ title                 &lt;str&gt; 'The Kid', 'The Phantom Carriage', 'Häxan', 'Safety Last!', 'A Woman of Paris: A Drama of Fate', 'Body and Soul', 'Master of the House', 'The Freshman', 'The Mystic', 'The Lodger: A Story of the London Fog'
+$ year                  &lt;i64&gt; 1921, 1921, 1922, 1923, 1923, 1925, 1925, 1925, 1925, 1927
+$ language              &lt;str&gt; 'None|English', 'None|Swedish', 'Swedish|Danish', 'English', 'English', 'English', 'Danish', 'None|English', 'None|English', 'None'
+$ genre                 &lt;str&gt; 'Comedy|Drama|Family', 'Drama|Fantasy|Horror', 'Documentary|Fantasy|Horror', 'Action|Comedy|Thriller', 'Drama|Romance', 'Crime|Drama|Thriller', 'Comedy|Drama', 'Comedy|Family|Romance', 'Drama', 'Crime|Drama|Mystery'
+$ director              &lt;str&gt; 'Charles Chaplin', 'Victor Sjöström', 'Benjamin Christensen', 'Fred C. Newmeyer|Sam Taylor', 'Charles Chaplin', 'Oscar Micheaux', 'Carl Theodor Dreyer', 'Fred C. Newmeyer|Sam Taylor', 'Tod Browning', 'Alfred Hitchcock'
+$ writer                &lt;str&gt; 'Charles Chaplin', 'Selma Lagerlöf|Victor Sjöström', 'Benjamin Christensen', 'Hal Roach|Sam Taylor|Tim Whelan', 'Charles Chaplin', 'Oscar Micheaux', 'Carl Theodor Dreyer|Svend Rindom', 'Sam Taylor|Ted Wilde|John Grey', 'Tod Browning|Waldemar Young', 'Marie Belloc Lowndes|Eliot Stannard|Alfred Hitchcock'
+$ country               &lt;str&gt; 'United States', 'Sweden', 'Sweden|Denmark', 'United States', 'United States', 'United States', 'Denmark', 'United States', 'United States', 'United Kingdom'
+$ imdb_votes            &lt;i64&gt; 142797, 15311, 18391, 23503, 6548, 1221, 2506, 6373, 489, 14371
+$ rating_imdb           &lt;f64&gt; 8.2, 8.0, 7.6, 8.1, 6.9, 6.2, 7.0, 7.5, 6.7, 7.3
+$ rating_rt             &lt;i64&gt; 100, 100, 93, 97, 94, null, 100, 95, null, 96
+$ rating_mc             &lt;i64&gt; null, null, null, null, 76, null, null, null, null, 82
+$ runtime_raw           &lt;i64&gt; 68, 106, 107, 73, 84, 102, 107, 76, 70, 70
+$ wikipedia_pageid      &lt;i64&gt; 1346905, 7329426, 3644898, 76313, 546663, 1506585, 11072916, 3831825, 17325678, 287408
+$ wikipedia_description &lt;str&gt; '1921 silent film by Charlie Chaplin', '1921 film by Victor Sjöström', 'Swedish 1922 silent horror essay film', '1923 American silent romantic comedy film', '1923 drama film by Charlie Chaplin', '1925 film directed by Oscar Micheaux', '1925 film by Carl Theodor Dreyer', '1925 film', '1925 film', '1927 silent film by Alfred Hitchcock'
+$ wikipedia_extract     &lt;str&gt; "The Kid is a 1921 American silent comedy-drama film written, produced, directed by and starring Charlie Chaplin, and features Jackie Coogan as his foundling baby, adopted son and sidekick. This was Chaplin's first full-length film as a director. It was a huge success and was the second-highest-grossing film in 1921. Now considered one of the greatest films of the silent era, it was selected for preservation in the United States National Film Registry by the Library of Congress in 2011.", "The Phantom Carriage is a 1921 Swedish silent film directed by and starring Victor Sjöström, based on the 1912 novel Thy Soul Shall Bear Witness! (Körkarlen) by Swedish author Selma Lagerlöf. In the film, Sjöström plays a drunkard named David Holm who, on the night of New Year's Eve, is compelled by the ghostly driver of Death's carriage to reflect on his past mistakes. Alongside Sjöström, the film's cast includes Hilda Borgström, Tore Svennberg, and Astrid Holm.", "Häxan is a 1922 Swedish-Danish silent horror essay film written and directed by Benjamin Christensen. Consisting partly of documentary-style storytelling as well as dramatized narrative sequences, the film purports to chart the historical roots and superstitions surrounding witchcraft, beginning in the Middle Ages through the 20th century. Based partly on Christensen's own study of the Malleus Maleficarum, a 15th-century German guide for inquisitors, Häxan proposes that such witch-hunts may have stemmed from misunderstandings of mental or neurological disorders, triggering mass hysteria.", "Safety Last! is a 1923 American silent romantic-comedy film starring Harold Lloyd. It includes one of the most famous images from the silent-film era: Lloyd clutching the hands of a large clock as he dangles from the outside of a skyscraper above moving traffic. The film was highly successful and critically hailed, and it cemented Lloyd's status as a major figure in early motion pictures. It is still popular at revivals, and it is viewed today as one of the great film comedies.", 'A Woman of Paris is a 1923 silent drama film written, produced, and directed by Charlie Chaplin. It stars Edna Purviance as the title character, along with Clarence Geldart, Carl Miller, Lydia Knott, Charles K. French and Adolphe Menjou. A United Artists production, the film was an atypical dramatic work for Chaplin.', 'Body and Soul is a 1925 race film produced, written, directed, and distributed by Oscar Micheaux and starring Paul Robeson in his motion picture debut. In 2019, the film was selected by the Library of Congress for inclusion in the National Film Registry for being "culturally, historically, or aesthetically significant".', 'Master of the House is a 1925 Danish silent drama film directed and written by acclaimed filmmaker Carl Theodor Dreyer. The film marked the debut of Karin Nellemose, and it is regarded by many as a classic of Danish cinema.', "The Freshman is a 1925 American silent comedy film that tells the story of a college freshman trying to become popular by joining the school football team. It stars Harold Lloyd, Jobyna Ralston, Brooks Benedict, and James Anderson. It remains one of Lloyd's most successful and enduring films. When the film opened on September 20 at the B.S. Moss Colony Theater on Broadway, Broderick &amp; Felsen's production of Campus Capers was the opening act which was engaged for the full ten weeks of the film's run.", "The Mystic is a 1925 American MGM silent drama film directed by Tod Browning, who also co-wrote it with Waldemar Young. It is the only one of nine silent MGM films directed by Browning from 1925 to 1929 that does not star Lon Chaney. The film costars Aileen Pringle and Conway Tearle. Aileen Pringle's gowns in the film were by already famous Romain de Tirtoff. A print of the film exists.", "The Lodger: A Story of the London Fog is a 1927 British silent thriller film directed by Alfred Hitchcock and starring Marie Ault, Arthur Chesney, June Tripp, Malcolm Keen and Ivor Novello. Hitchcock's third feature film, it was released on 14 February 1927 in London and on 10 June 1928 in New York City. The film is based on the 1913 novel The Lodger by Marie Belloc Lowndes and the play Who Is He? co-written by Belloc Lowndes. Its plot concerns the hunt for a Jack the Ripper-like serial killer in London."
+$ budget_raw            &lt;i64&gt; 250000, null, 2000000, 121000, 351000, null, null, 301681, null, 12000
+$ box_office_raw        &lt;i64&gt; null, null, null, null, 634000, null, null, null, null, null
+</code></pre>
+</div>
+</div>
+</section>
+<section id="fifty-years-of-movies" class="level2" data-number="22.6">
+<h2 data-number="22.6" class="anchored" data-anchor-id="fifty-years-of-movies"><span class="header-section-number">22.6</span> Fifty Years of Movies</h2>
+<div id="95bbe4bf" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>movie <span class="op">=</span> pl.read_csv(<span class="st">"data/movies_50_years.csv"</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>movie.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 5000
+Columns: 12
+$ year              &lt;i64&gt; 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970
+$ title             &lt;str&gt; 'Love Story', 'Airport', 'MASH', 'Patton', 'The AristoCats', 'Little Big Man', 'Tora! Tora! Tora!', 'Catch-22', 'The Owl and the Pussycat', 'Joe'
+$ mpa               &lt;str&gt; 'PG', 'G', 'R', 'GP', 'G', 'PG-13', 'G', 'R', 'PG', 'R'
+$ runtime           &lt;str&gt; '100', '137', '116', '172', '78', '139', '144', '122', '95', '107'
+$ gross             &lt;str&gt; '106.4', '100.49', '81.6', '61.7', '37.68', '31.56', '29.55', '24.91', '23.68', '19.32'
+$ rating_count      &lt;i64&gt; 28330, 16512, 64989, 90461, 87551, 31412, 30347, 20997, 3107, 2633
+$ rating            &lt;str&gt; '6.9', '6.6', '7.5', '7.9', '7.1', '7.6', '7.5', '7.2', '6.5', '6.8'
+$ metacritic        &lt;str&gt; 'NA', '42', 'NA', 'NA', 'NA', 'NA', '46', 'NA', 'NA', 'NA'
+$ poster_brightness &lt;str&gt; '79.039734052134', '70.73515993593905', '74.5400023238925', '83.12899118937443', '79.79474571281945', '67.96583791250038', '39.79528775599128', '62.28054483453459', '67.22113941912305', '31.826858122949158'
+$ poster_saturation &lt;str&gt; '8.029792248510015', '29.28457189363516', '40.103629182765395', '17.433849565817365', '12.481991945072151', '9.016387405954426', '48.60645939534094', '35.96620937559402', '10.24255420931898', '27.578054400938452'
+$ poster_edgeness   &lt;str&gt; '4.586166444178613', '4.954734636760736', '3.5102847848915624', '3.657573618987647', '4.400358220849864', '5.359519670438313', '2.1121361608919753', '3.6546805917391145', '4.894551155673808', '4.229543347907548'
+$ description       &lt;str&gt; 'A boy and a girl from different backgrounds fall in love regardless of their upbringing - and then tragedy strikes.', 'A bomber on board an airplane, an airport almost closed by snow, and various personal problems of the people involved.', 'The staff of a Korean War field hospital use humor and high jinks to keep their sanity in the face of the horror of war.', 'The World War II phase of the career of controversial American general George S. Patton.', 'With the help of a smooth talking tomcat, a family of Parisian felines set to inherit a fortune from their owner try to make it back home after a jealous butler kidnaps them and leaves them in the country.', 'Jack Crabb, looking back from extreme old age, tells of his life being raised by Native Americans and fighting with General Custer.', 'In 1941, following months of economic embargo, Japan prepares to open its war against the United States with a surprise attack on the US naval base at Pearl Harbor.', 'A man is trying desperately to be certified insane during World War II, so he can stop flying missions.', 'A stuffy author enters into an explosive relationship with his neighbor, a foul-mouthed, freewheeling prostitute.', "Two men, Bill, a wealthy conservative, and Joe, a far-right factory worker, form a dangerous bond after Bill confesses to murdering his daughter's drug dealer boyfriend to Joe."
+</code></pre>
+</div>
+</div>
+<div id="697eb529" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>color <span class="op">=</span> pl.read_csv(<span class="st">"data/movies_50_years_color.csv"</span>)</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>color.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 46980
+Columns: 5
+$ year       &lt;i64&gt; 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970
+$ title      &lt;str&gt; 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story'
+$ color_type &lt;str&gt; 'hue', 'hue', 'hue', 'hue', 'hue', 'hue', 'greyscale', 'greyscale', 'greyscale', 'hue'
+$ color      &lt;str&gt; 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'black', 'grey', 'white', 'other'
+$ percentage &lt;f64&gt; 2.6356547746208077, 3.0933561204870754, 0.05420850245674002, 0.2360606707968383, 0.31937620166631064, 0.0005340739158299509, 10.963736381115147, 6.9082461012604135, 75.78882717368084, 0.0
+</code></pre>
+</div>
+</div>
+<div id="c500ec9e" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>genre <span class="op">=</span> pl.read_csv(<span class="st">"data/movies_50_years_genre.csv"</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>genre.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 11887
+Columns: 3
+$ year  &lt;i64&gt; 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970
+$ title &lt;str&gt; 'Love Story', 'Love Story', 'Airport', 'Airport', 'Airport', 'MASH', 'MASH', 'MASH', 'Patton', 'Patton'
+$ genre &lt;str&gt; 'Drama', 'Romance', 'Action', 'Drama', 'Thriller', 'Comedy', 'Drama', 'War', 'Biography', 'Drama'
+</code></pre>
+</div>
+</div>
+<div id="9ef9ab41" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>people <span class="op">=</span> pl.read_csv(<span class="st">"data/movies_50_years_people.csv"</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>people.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 24648
+Columns: 7
+$ year        &lt;i64&gt; 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970, 1970
+$ title       &lt;str&gt; 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Love Story', 'Airport', 'Airport', 'Airport', 'Airport', 'Airport'
+$ role        &lt;str&gt; 'director', 'starring', 'starring', 'starring', 'starring', 'director', 'director', 'starring', 'starring', 'starring'
+$ rank        &lt;i64&gt; 1, 1, 2, 3, 4, 1, 2, 1, 2, 3
+$ person      &lt;str&gt; 'Arthur Hiller', 'Ali MacGraw', "Ryan O'Neal", 'John Marley', 'Ray Milland', 'George Seaton', 'Henry Hathaway', 'Burt Lancaster', 'Dean Martin', 'George Kennedy'
+$ gender      &lt;str&gt; 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'male'
+$ gender_conf &lt;str&gt; '0.9937', '0.6877', '0.9768', '0.9961', '0.984', '0.9932', '0.9935', '1', '0.9875', '0.9932'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="rva-flights" class="level2" data-number="22.7">
+<h2 data-number="22.7" class="anchored" data-anchor-id="rva-flights"><span class="header-section-number">22.7</span> RVA Flights</h2>
+<div id="356ac2b4" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>rva <span class="op">=</span> pl.read_csv(<span class="st">"data/flightsrva_flights.csv.gz"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>rva.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 24808
+Columns: 19
+$ year           &lt;i64&gt; 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019
+$ month          &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ day            &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ dep_time       &lt;i64&gt; 548, 552, 558, 630, 639, 641, 648, 655, 717, 734
+$ sched_dep_time &lt;i64&gt; 550, 600, 600, 630, 645, 645, 654, 700, 725, 730
+$ dep_delay      &lt;i64&gt; -2, -8, -2, 0, -6, -4, -6, -5, -8, 4
+$ arr_time       &lt;i64&gt; 728, 814, 817, 713, 748, 827, 910, 933, 828, 903
+$ sched_arr_time &lt;i64&gt; 740, 824, 810, 729, 824, 847, 924, 945, 855, 850
+$ arr_delay      &lt;i64&gt; -12, -10, 7, -16, -36, -20, -14, -12, -27, 13
+$ carrier        &lt;str&gt; 'WN', 'B6', 'YX', 'YV', 'AA', 'DL', 'YX', 'AA', '9E', 'UA'
+$ flight         &lt;i64&gt; 25, 33, 135, 145, 58, 28, 117, 62, 79, 29
+$ tailnum        &lt;str&gt; 'N485WN', 'N624JB', 'N818MD', 'N88327', 'N680AW', 'N960DN', 'N443YX', 'N930AU', 'N8943A', 'N29717'
+$ origin         &lt;str&gt; 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC'
+$ dest           &lt;str&gt; 'ATL', 'FLL', 'MSP', 'IAD', 'CLT', 'ATL', 'MIA', 'DFW', 'JFK', 'ORD'
+$ air_time       &lt;i64&gt; 85, 115, 161, 26, 52, 85, 119, 194, 54, 121
+$ distance       &lt;i64&gt; 481, 805, 970, 100, 257, 481, 825, 1158, 288, 642
+$ hour           &lt;i64&gt; 5, 6, 6, 6, 6, 6, 6, 7, 7, 7
+$ minute         &lt;i64&gt; 50, 0, 0, 30, 45, 45, 54, 0, 25, 30
+$ time_hour      &lt;str&gt; '2019-01-01T05:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T07:00:00Z', '2019-01-01T07:00:00Z', '2019-01-01T07:00:00Z'
+</code></pre>
+</div>
+</div>
+<div id="6b428f73" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>weather <span class="op">=</span> pl.read_csv(<span class="st">"data/flightsrva_weather.csv.gz"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>weather.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 8735
+Columns: 15
+$ origin     &lt;str&gt; 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC', 'RIC'
+$ year       &lt;i64&gt; 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019, 2019
+$ month      &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ day        &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ hour       &lt;i64&gt; 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
+$ temp       &lt;str&gt; null, null, null, null, null, null, null, null, null, null
+$ dewp       &lt;str&gt; null, null, null, null, null, null, null, null, null, null
+$ humid      &lt;str&gt; null, null, null, null, null, null, null, null, null, null
+$ wind_dir   &lt;i64&gt; 180, 180, 180, 180, 190, 200, 200, 210, 220, 210
+$ wind_speed &lt;f64&gt; 8.05546, 12.658579999999999, 13.809359999999998, 13.809359999999998, 12.658579999999999, 19.56326, 17.261699999999998, 18.41248, 16.11092, 16.11092
+$ wind_gust  &lt;f64&gt; 9.2700622588, 14.567240692399997, 15.891535300799996, 15.891535300799996, 14.567240692399997, 22.5130083428, 19.864419125999994, 21.188713734399997, 18.5401245176, 18.5401245176
+$ precip     &lt;f64&gt; null, null, null, null, null, null, null, null, null, null
+$ pressure   &lt;str&gt; null, null, null, null, null, null, null, null, null, null
+$ visib      &lt;f64&gt; 1.0, 1.5, 1.5, 4.0, 9.0, 10.0, 10.0, 10.0, 10.0, 10.0
+$ time_hour  &lt;str&gt; '2019-01-01T05:00:00Z', '2019-01-01T06:00:00Z', '2019-01-01T07:00:00Z', '2019-01-01T08:00:00Z', '2019-01-01T09:00:00Z', '2019-01-01T10:00:00Z', '2019-01-01T11:00:00Z', '2019-01-01T12:00:00Z', '2019-01-01T13:00:00Z', '2019-01-01T14:00:00Z'
+</code></pre>
+</div>
+</div>
+<div id="513d3b64" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>airport <span class="op">=</span> pl.read_csv(<span class="st">"data/flightsrva_airports.csv.gz"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>airport.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1251
+Columns: 8
+$ faa   &lt;str&gt; 'AAF', 'AAP', 'ABE', 'ABI', 'ABL', 'ABQ', 'ABR', 'ABY', 'ACK', 'ACT'
+$ name  &lt;str&gt; 'Apalachicola Regional Airport', 'Andrau Airpark', 'Lehigh Valley International Airport', 'Abilene Regional Airport', 'Ambler Airport', 'Albuquerque International Sunport', 'Aberdeen Regional Airport', 'Southwest Georgia Regional Airport', 'Nantucket Memorial Airport', 'Waco Regional Airport'
+$ lat   &lt;f64&gt; 29.72750092, 29.7224998474, 40.652099609375, 32.4113006592, 67.1063, 35.040199, 45.449100494384766, 31.535499572753903, 41.25310135, 31.611299514770508
+$ lon   &lt;f64&gt; -85.02749634, -95.5883026123, -75.44080352783203, -99.6819000244, -157.856989, -106.609001, -98.42179870605467, -84.19450378417969, -70.06020355, -97.23049926757812
+$ alt   &lt;i64&gt; 20, 79, 393, 1791, 334, 5355, 1302, 197, 47, 516
+$ tz    &lt;i64&gt; -5, -6, -5, -6, -9, -7, -6, -5, -5, -6
+$ dst   &lt;str&gt; 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'
+$ tzone &lt;str&gt; 'America/New_York', 'America/Chicago', 'America/New_York', 'America/Chicago', 'America/Anchorage', 'America/Denver', 'America/Chicago', 'America/New_York', 'America/New_York', 'America/Chicago'
+</code></pre>
+</div>
+</div>
+<div id="22bc776b" class="cell" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>airline <span class="op">=</span> pl.read_csv(<span class="st">"data/flightsrva_airlines.csv.gz"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>airline.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 14
+Columns: 2
+$ carrier &lt;str&gt; '9E', 'AA', 'B6', 'DL', 'EV', 'G4', 'MQ', 'NK', 'OH', 'OO'
+$ name    &lt;str&gt; 'Endeavor Air Inc.', 'American Airlines Inc.', 'JetBlue Airways', 'Delta Air Lines Inc.', 'ExpressJet Airlines LLC d/b/a aha!', 'Allegiant Air', 'Envoy Air', 'Spirit Air Lines', 'PSA Airlines Inc.', 'SkyWest Airlines Inc.'
+</code></pre>
+</div>
+</div>
+<div id="6380a397" class="cell" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>plane <span class="op">=</span> pl.read_csv(<span class="st">"data/flightsrva_planes.csv.gz"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>plane.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 3120
+Columns: 9
+$ tailnum      &lt;str&gt; 'N101HQ', 'N102HQ', 'N102UW', 'N103HQ', 'N103SY', 'N103US', 'N104HQ', 'N104UW', 'N10575', 'N105HQ'
+$ year         &lt;i64&gt; 2007, 2007, 1998, 2007, 2014, 1999, 2007, 1999, 2002, 2007
+$ type         &lt;str&gt; 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine', 'Fixed wing multi engine'
+$ manufacturer &lt;str&gt; 'EMBRAER-EMPRESA BRASILEIRA DE', 'EMBRAER-EMPRESA BRASILEIRA DE', 'AIRBUS INDUSTRIE', 'EMBRAER-EMPRESA BRASILEIRA DE', 'EMBRAER S A', 'AIRBUS INDUSTRIE', 'EMBRAER-EMPRESA BRASILEIRA DE', 'AIRBUS INDUSTRIE', 'EMBRAER', 'EMBRAER'
+$ model        &lt;str&gt; 'ERJ 170-200 LR', 'ERJ 170-200 LR', 'A320-214', 'ERJ 170-200 LR', 'ERJ 170-200 LR', 'A320-214', 'ERJ 170-200 LR', 'A320-214', 'EMB-145LR', 'ERJ 170-200 LR'
+$ engines      &lt;i64&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+$ seats        &lt;i64&gt; 80, 80, 182, 80, 88, 182, 80, 182, 55, 88
+$ speed        &lt;i64&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+$ engine       &lt;str&gt; 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan', 'Turbo-fan'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="what-we-eat-in-america" class="level2" data-number="22.8">
+<h2 data-number="22.8" class="anchored" data-anchor-id="what-we-eat-in-america"><span class="header-section-number">22.8</span> What We Eat in America</h2>
+<div id="87b7bc00" class="cell" data-execution_count="19">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>wweia <span class="op">=</span> pl.read_csv(<span class="st">"data/wweia_food.csv"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>wweia.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 173174
+Columns: 15
+$ id          &lt;i64&gt; 109263, 109263, 109263, 109263, 109263, 109263, 109263, 109263, 109263, 109263
+$ food_code   &lt;i64&gt; 28320300, 91746110, 58106210, 64104010, 11710801, 54304020, 57124200, 94000100, 11710801, 94000100
+$ day_of_week &lt;i64&gt; 5, 5, 5, 5, 5, 5, 5, 5, 5, 5
+$ time        &lt;i64&gt; 19, 18, 12, 16, 19, 14, 16, 8, 8, 14
+$ meal_name   &lt;str&gt; 'Dinner', 'Snack', 'Lunch', 'Snack', 'Dinner', 'Snack', 'Snack', 'Extended consumption', 'Breakfast', 'Snack'
+$ food_source &lt;str&gt; 'Store - grocery/supermarket', 'Child/Adult care center', 'Child/Adult care center', 'Store - grocery/supermarket', 'Store - grocery/supermarket', 'Child/Adult care center', 'Store - grocery/supermarket', 'NA', 'Store - grocery/supermarket', 'NA'
+$ at_home     &lt;str&gt; 'Yes', 'Yes', 'No', 'Yes', 'Yes', 'No', 'Yes', 'Yes', 'Yes', 'No'
+$ grams       &lt;f64&gt; 199.5, 20.0, 238.0, 209.0, 124.0, 10.0, 11.67, 105.0, 130.2, 105.0
+$ kcal        &lt;i64&gt; 114, 101, 633, 99, 123, 49, 45, 0, 129, 0
+$ protein     &lt;f64&gt; 12.11, 2.2, 27.11, 0.19, 3.55, 1.09, 0.63, 0.0, 3.72, 0.0
+$ carbs       &lt;f64&gt; 5.07, 12.03, 79.33, 23.71, 13.83, 5.94, 9.45, 0.0, 14.52, 0.0
+$ sugar       &lt;f64&gt; 2.13, 10.4, 8.52, 21.17, 13.02, 0.45, 4.02, 0.0, 13.67, 0.0
+$ fat         &lt;f64&gt; 4.95, 5.09, 23.06, 0.52, 5.92, 2.27, 0.58, 0.0, 6.21, 0.0
+$ caffeine    &lt;i64&gt; 0, 1, 0, 0, 0, 0, 1, 0, 0, 0
+$ alcohol     &lt;i64&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+</code></pre>
+</div>
+</div>
+<div id="c57a4b84" class="cell" data-execution_count="20">
+<div class="sourceCode cell-code" id="cb38"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>demo <span class="op">=</span> pl.read_csv(<span class="st">"data/wweia_demo.csv"</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>demo.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 13724
+Columns: 8
+$ id               &lt;i64&gt; 109263, 109264, 109265, 109266, 109269, 109270, 109271, 109272, 109273, 109274
+$ age              &lt;i64&gt; 2, 13, 2, 29, 2, 11, 49, 0, 36, 68
+$ gender           &lt;str&gt; 'Male', 'Female', 'Male', 'Female', 'Male', 'Female', 'Male', 'Male', 'Male', 'Male'
+$ edu_level        &lt;str&gt; 'NA', 'NA', 'NA', '5', 'NA', 'NA', '2', 'NA', '4', '4'
+$ race             &lt;str&gt; 'Other', 'Mexican American', 'White', 'Other', 'Other Hispanic', 'Black', 'White', 'Mexican American', 'White', 'Missing'
+$ family_status    &lt;str&gt; 'NA', 'NA', 'NA', 'Other', 'NA', 'NA', 'Other', 'NA', 'Other', 'Other'
+$ ratio_to_poverty &lt;str&gt; '4.66', '0.83', '3.06', '5', '0.96', '1.88', 'NA', '0.73', '0.83', '1.2'
+$ lang_interview   &lt;str&gt; 'English', 'English', 'English', 'English', 'English', 'English', 'English', 'English', 'English', 'English'
+</code></pre>
+</div>
+</div>
+<div id="21c10cc1" class="cell" data-execution_count="21">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>meta <span class="op">=</span> pl.read_csv(<span class="st">"data/wweia_meta.csv"</span>)</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>meta.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 7444
+Columns: 7
+$ food_code             &lt;i64&gt; 11000000, 11100000, 11111000, 11111100, 11111150, 11111160, 11111170, 11112110, 11112120, 11112130
+$ food_code_description &lt;str&gt; 'Milk, human', 'Milk, NFS', 'Milk, whole', 'Milk, low sodium, whole', 'Milk, calcium fortified, whole', 'Milk, calcium fortified, low fat (1%)', 'Milk, calcium fortified, fat free (skim)', 'Milk, reduced fat (2%)', 'Milk, acidophilus, low fat (1%)', 'Milk, acidophilus, reduced fat (2%)'
+$ category_number       &lt;i64&gt; 9602, 1004, 1002, 1002, 1002, 1006, 1008, 1004, 1006, 1004
+$ category_description  &lt;str&gt; 'Human milk', 'Milk, reduced fat', 'Milk, whole', 'Milk, whole', 'Milk, whole', 'Milk, lowfat', 'Milk, nonfat', 'Milk, reduced fat', 'Milk, lowfat', 'Milk, reduced fat'
+$ meta_number           &lt;i64&gt; 96, 10, 10, 10, 10, 10, 10, 10, 10, 10
+$ meta_name             &lt;str&gt; 'Human Milk', 'Milk', 'Milk', 'Milk', 'Milk', 'Milk', 'Milk', 'Milk', 'Milk', 'Milk'
+$ food_group            &lt;str&gt; 'Baby Foods', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy', 'Milk and Dairy'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="inference-data" class="level2" data-number="22.9">
+<h2 data-number="22.9" class="anchored" data-anchor-id="inference-data"><span class="header-section-number">22.9</span> Inference Data</h2>
+<p>A single column indicating the age at first marriage for 5,534 U.S. women from the 2010 National Survey of Family Growth (NSFG) conducted by the CDC.</p>
+<div id="5b667ab5" class="cell" data-execution_count="22">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>marriage <span class="op">=</span> pl.read_csv(<span class="st">"data/inference_age_at_mar.csv"</span>)</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>marriage.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 5534
+Columns: 1
+$ age &lt;i64&gt; 32, 25, 24, 26, 32, 29, 23, 23, 29, 27
+</code></pre>
+</div>
+</div>
+<p>Researchers, interested in the relationship between school absenteeism and certain demographic characteristics of children, collected data from 146 randomly sampled students in rural New South Wales, Australia, during a particular school year. The dataset includes the number of days a student was absent during a school year, along with demographic data such as sex, age (in buckets), and learning status.</p>
+<div id="3deea164" class="cell" data-execution_count="23">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>absent <span class="op">=</span> pl.read_csv(<span class="st">"data/inference_absenteeism.csv"</span>)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a>absent.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 146
+Columns: 5
+$ eth  &lt;str&gt; 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'
+$ sex  &lt;str&gt; 'M', 'M', 'M', 'M', 'M', 'M', 'M', 'M', 'M', 'M'
+$ age  &lt;str&gt; 'F0', 'F0', 'F0', 'F0', 'F0', 'F0', 'F0', 'F0', 'F1', 'F1'
+$ lrn  &lt;str&gt; 'SL', 'SL', 'SL', 'AL', 'AL', 'AL', 'AL', 'AL', 'SL', 'SL'
+$ days &lt;i64&gt; 2, 11, 14, 5, 5, 13, 20, 22, 6, 6
+</code></pre>
+</div>
+</div>
+<p>Experimental data that study the efficacy of treating patients who had a heart attack with a drug called sulphinpyrazone. The data indicate whether a patient was in the treatment group (given the drug) or the control group (given a placebo), and whether the patient lived or died.</p>
+<div id="636ca9f2" class="cell" data-execution_count="24">
+<div class="sourceCode cell-code" id="cb46"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>sulph <span class="op">=</span> pl.read_csv(<span class="st">"data/inference_sulphinpyrazone.csv"</span>)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>sulph.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1475
+Columns: 2
+$ group   &lt;str&gt; 'control', 'control', 'control', 'control', 'control', 'control', 'control', 'control', 'control', 'control'
+$ outcome &lt;str&gt; 'died', 'died', 'died', 'died', 'died', 'died', 'died', 'died', 'died', 'died'
+</code></pre>
+</div>
+</div>
+<p>Survey dataset of 1,325 UCLA students who completed a survey asking about their height, their fastest driving speed, and their gender.</p>
+<div id="f5997f3a" class="cell" data-execution_count="25">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>speed <span class="op">=</span> pl.read_csv(<span class="st">"data/inference_speed_sex_height.csv"</span>)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>speed.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1279
+Columns: 3
+$ speed  &lt;i64&gt; 85, 40, 87, 110, 110, 120, 90, 90, 80, 95
+$ sex    &lt;str&gt; 'female', 'male', 'female', 'female', 'male', 'female', 'female', 'female', 'female', 'male'
+$ height &lt;f64&gt; 69.0, 71.0, 64.0, 60.0, 70.0, 61.0, 65.0, 65.0, 61.0, 69.0
+</code></pre>
+</div>
+</div>
+<p>A dataset collected from 104 possums captured in Australia and New Guinea. Includes measurements of the sizes of parts of their bodies in millimeters, and location data about where they were captured.</p>
+<div id="da53a11d" class="cell" data-execution_count="26">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>possum <span class="op">=</span> pl.read_csv(<span class="st">"data/inference_possum.csv"</span>)</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>possum.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 104
+Columns: 8
+$ site    &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ pop     &lt;str&gt; 'Vic', 'Vic', 'Vic', 'Vic', 'Vic', 'Vic', 'Vic', 'Vic', 'Vic', 'Vic'
+$ sex     &lt;str&gt; 'm', 'f', 'f', 'f', 'f', 'f', 'm', 'f', 'f', 'f'
+$ age     &lt;str&gt; '8', '6', '6', '6', '2', '1', '2', '6', '9', '6'
+$ head_l  &lt;f64&gt; 94.1, 92.5, 94.0, 93.2, 91.5, 93.1, 95.3, 94.8, 93.4, 91.8
+$ skull_w &lt;f64&gt; 60.4, 57.6, 60.0, 57.1, 56.3, 54.8, 58.2, 57.6, 56.3, 58.0
+$ total_l &lt;f64&gt; 89.0, 91.5, 95.5, 92.0, 85.5, 90.5, 89.5, 91.0, 91.5, 89.5
+$ tail_l  &lt;f64&gt; 36.0, 36.5, 39.0, 38.0, 36.0, 35.5, 36.0, 37.0, 37.0, 37.5
+</code></pre>
+</div>
+</div>
+</section>
+<section id="keylogging-data" class="level2" data-number="22.10">
+<h2 data-number="22.10" class="anchored" data-anchor-id="keylogging-data"><span class="header-section-number">22.10</span> Keylogging Data</h2>
+<div id="088890a8" class="cell" data-execution_count="27">
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>klog <span class="op">=</span> pl.read_csv(<span class="st">"data/keylogs_class.csv"</span>)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>klog.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 110100
+Columns: 13
+$ id           &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ task         &lt;str&gt; 'copy', 'copy', 'copy', 'copy', 'copy', 'copy', 'copy', 'copy', 'copy', 'copy'
+$ time         &lt;f64&gt; 308.699999999255, 867.800000000745, 22122.3000000007, 22376.4000000022, 22640.5, 23751.6999999993, 24367.3000000007, 24618.6000000015, 25680.5, 27463.9000000022
+$ type         &lt;str&gt; 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'mouse', 'click', 'down', 'up'
+$ key          &lt;str&gt; null, null, null, null, null, null, null, null, 'Shift', 'Shift'
+$ key_code     &lt;str&gt; null, null, null, null, null, null, null, null, 'ShiftLeft', 'ShiftLeft'
+$ alt_key     &lt;bool&gt; False, False, False, False, False, False, False, False, False, False
+$ ctrl_key    &lt;bool&gt; False, False, False, False, False, False, False, False, False, False
+$ meta_key    &lt;bool&gt; False, False, False, False, False, False, False, False, False, False
+$ shift_key   &lt;bool&gt; False, False, False, False, False, False, False, False, True, False
+$ is_repeat   &lt;bool&gt; False, False, False, False, False, False, False, False, False, False
+$ range_start  &lt;i64&gt; 971, 503, 526, 520, 531, 532, 530, 0, 0, 0
+$ range_end    &lt;i64&gt; 248, 282, 186, 274, 304, 305, 305, 0, 0, 0
+</code></pre>
+</div>
+</div>
+</section>
+<section id="us-metropolitan-regions" class="level2" data-number="22.11">
+<h2 data-number="22.11" class="anchored" data-anchor-id="us-metropolitan-regions"><span class="header-section-number">22.11</span> US Metropolitan Regions <img style="height:0.8em; width: auto" src="img/spatial.png"></h2>
+<div id="862c2b06" class="cell" data-execution_count="28">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>metro <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa.csv"</span>)</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>metro.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 934
+Columns: 13
+$ name             &lt;str&gt; 'New York', 'Los Angeles', 'Chicago', 'Dallas', 'Houston', 'Washington', 'Philadelphia', 'Miami', 'Atlanta', 'Boston'
+$ geoid            &lt;i64&gt; 35620, 31080, 16980, 19100, 26420, 47900, 37980, 33100, 12060, 14460
+$ quad             &lt;str&gt; 'NE', 'W', 'NC', 'S', 'S', 'S', 'NE', 'S', 'S', 'NE'
+$ lon              &lt;f64&gt; -74.10105570561859, -118.1487215689162, -87.95881973164443, -96.97050780978928, -95.40157389770467, -77.51307477160977, -75.30263491667849, -80.50630736521515, -84.39956676469873, -71.0999121719376
+$ lat              &lt;f64&gt; 40.768770318020096, 34.219405716738684, 41.70060516046628, 32.84947968570761, 29.78708316635632, 38.812483836818316, 39.90521296481641, 26.15536900531196, 33.691787081105744, 42.555193833166065
+$ pop              &lt;f64&gt; 20.011812, 13.202558, 9.607711, 7.54334, 7.048954, 6.332069, 6.215222, 6.105897, 6.026734, 4.91203
+$ density          &lt;f64&gt; 1051.3064674555676, 1040.6472811000378, 508.62940568377377, 323.1814035995303, 316.5435135006062, 363.73268864646764, 506.06813036177755, 430.1031618191652, 263.27582111238434, 517.8277024367719
+$ age_median       &lt;f64&gt; 42.9, 41.6, 41.9, 41.3, 41.0, 42.4, 42.6, 43.9, 41.9, 42.2
+$ hh_income_median &lt;i64&gt; 86445, 81652, 78790, 76916, 72551, 111252, 79070, 62870, 75267, 99039
+$ percent_own      &lt;f64&gt; 55.3, 51.3, 68.9, 64.1, 65.1, 67.4, 71.1, 60.8, 67.3, 66.4
+$ rent_1br_median  &lt;i64&gt; 1430, 1468, 1060, 1106, 997, 1601, 1083, 1230, 1181, 1390
+$ rent_perc_income &lt;f64&gt; 31.0, 33.6, 29.0, 29.1, 30.0, 28.8, 30.0, 36.8, 30.3, 29.5
+$ division         &lt;str&gt; 'Middle Atlantic', 'Pacific', 'East North Central', 'West South Central', 'West South Central', 'South Atlantic', 'Middle Atlantic', 'South Atlantic', 'South Atlantic', 'New England'
+</code></pre>
+</div>
+</div>
+<div id="26942822" class="cell" data-execution_count="29">
+<div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>state <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_state.csv"</span>)</span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>state.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 50
+Columns: 3
+$ state &lt;str&gt; 'Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California', 'Colorado', 'Connecticut', 'Delaware', 'Florida', 'Georgia'
+$ abb   &lt;str&gt; 'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA'
+$ pop   &lt;f64&gt; 4.997675, 0.735951, 7.079203, 3.006309, 39.455353, 5.723176, 3.60533, 0.981892, 21.339762, 10.625615
+</code></pre>
+</div>
+</div>
+<div id="74856a82" class="cell" data-execution_count="30">
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb58-1"><a href="#cb58-1" aria-hidden="true" tabindex="-1"></a>metro_cw <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa_to_state.csv"</span>)</span>
+<span id="cb58-2"><a href="#cb58-2" aria-hidden="true" tabindex="-1"></a>metro_cw.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 996
+Columns: 3
+$ geoid &lt;i64&gt; 35620, 35620, 35620, 31080, 16980, 16980, 16980, 19100, 26420, 47900
+$ state &lt;str&gt; 'NY', 'NJ', 'PA', 'CA', 'IL', 'IN', 'WI', 'TX', 'TX', 'VA'
+$ prop  &lt;f64&gt; 0.6483270833289084, 0.3486404584192905, 0.0030324582518010926, 1.0, 0.9065905299185738, 0.07571270790662321, 0.017696762174803024, 1.0, 1.0, 0.48420377548328675
+</code></pre>
+</div>
+</div>
+<div id="4577dbc2" class="cell" data-execution_count="31">
+<div class="sourceCode cell-code" id="cb60"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>commute <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa_commute_time.csv"</span>)</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>commute.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 13146
+Columns: 6
+$ name     &lt;str&gt; 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York'
+$ geoid    &lt;i64&gt; 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620
+$ pop      &lt;f64&gt; 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812
+$ per      &lt;f64&gt; 3.43, 2.97, 3.32, 7.66, 7.72, 14.4, 10.74, 15.69, 7.97, 9.56
+$ time_min &lt;f64&gt; 0.0, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0
+$ time_max &lt;f64&gt; 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0, 10.0
+</code></pre>
+</div>
+</div>
+<div id="b767d74e" class="cell" data-execution_count="32">
+<div class="sourceCode cell-code" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a>transit <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa_commute_type.csv"</span>)</span>
+<span id="cb62-2"><a href="#cb62-2" aria-hidden="true" tabindex="-1"></a>transit.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 939
+Columns: 11
+$ name                  &lt;str&gt; 'New York', 'Los Angeles', 'Chicago', 'Dallas', 'Houston', 'Washington', 'Philadelphia', 'Miami', 'Atlanta', 'Boston'
+$ geoid                 &lt;i64&gt; 35620, 31080, 16980, 19100, 26420, 47900, 37980, 33100, 12060, 14460
+$ pop                   &lt;f64&gt; 20.011812, 13.202558, 9.607711, 7.54334, 7.048954, 6.332069, 6.215222, 6.105897, 6.026734, 4.91203
+$ car                   &lt;f64&gt; 53.51, 80.13, 74.23, 85.27, 86.49, 69.21, 75.33, 84.17, 81.38, 68.81
+$ public_transportation &lt;f64&gt; 27.77, 4.07, 10.03, 1.04, 1.85, 10.12, 7.87, 2.62, 2.39, 10.75
+$ taxicab               &lt;f64&gt; 0.78, 0.27, 0.38, 0.11, 0.14, 0.45, 0.25, 0.47, 0.45, 0.32
+$ motorcycle            &lt;f64&gt; 0.05, 0.21, 0.05, 0.1, 0.09, 0.11, 0.06, 0.16, 0.09, 0.05
+$ bicycle               &lt;f64&gt; 0.71, 0.61, 0.61, 0.14, 0.26, 0.74, 0.6, 0.49, 0.15, 0.94
+$ walked                &lt;f64&gt; 5.53, 2.28, 2.78, 1.22, 1.18, 2.88, 3.22, 1.46, 1.17, 5.05
+$ other_means           &lt;f64&gt; 1.06, 1.18, 1.01, 0.97, 1.3, 1.09, 0.96, 1.43, 1.14, 1.07
+$ worked_from_home      &lt;f64&gt; 10.59, 11.25, 10.91, 11.15, 8.69, 15.41, 11.71, 9.21, 13.22, 13.02
+</code></pre>
+</div>
+</div>
+<div id="0107e5ee" class="cell" data-execution_count="33">
+<div class="sourceCode cell-code" id="cb64"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>hh <span class="op">=</span> pl.read_csv(<span class="st">"data/acs_cbsa_hh_income.csv"</span>)</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>hh.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 15024
+Columns: 6
+$ name     &lt;str&gt; 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York', 'New York'
+$ geoid    &lt;i64&gt; 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620, 35620
+$ pop      &lt;f64&gt; 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812, 20.011812
+$ per      &lt;f64&gt; 5.66, 3.97, 3.27, 3.31, 3.2, 3.12, 2.92, 3.06, 2.66, 5.63
+$ band_min &lt;i64&gt; 0, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000, 50000
+$ band_max &lt;str&gt; '10000', '14999', '19999', '24999', '29999', '34999', '39999', '44999', '49999', '59999'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="france-covid-data" class="level2" data-number="22.12">
+<h2 data-number="22.12" class="anchored" data-anchor-id="france-covid-data"><span class="header-section-number">22.12</span> France COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png"></h2>
+<div id="f247fedf" class="cell" data-execution_count="34">
+<div class="sourceCode cell-code" id="cb66"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a>covid <span class="op">=</span> pl.read_csv(<span class="st">"data/france_departement_covid.csv"</span>)</span>
+<span id="cb66-2"><a href="#cb66-2" aria-hidden="true" tabindex="-1"></a>covid.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 19998
+Columns: 9
+$ date             &lt;str&gt; '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18', '2020-03-18'
+$ departement      &lt;str&gt; '01', '02', '03', '04', '05', '06', '07', '08', '09', '10'
+$ departement_name &lt;str&gt; 'Ain', 'Aisne', 'Allier', 'Alpes-de-Haute-Provence', 'Hautes-Alpes', 'Alpes-Maritimes', 'Ardèche', 'Ardennes', 'Ariège', 'Aube'
+$ deceased         &lt;i64&gt; 0, 9, 0, 0, 0, 2, 0, 0, 0, 0
+$ hospitalised     &lt;i64&gt; 2, 0, 0, 3, 8, 25, 0, 0, 1, 5
+$ reanimation      &lt;i64&gt; 0, 0, 0, 1, 1, 1, 0, 0, 1, 0
+$ recovered        &lt;i64&gt; 1, 0, 0, 2, 9, 47, 0, 1, 2, 0
+$ hospitalised_new &lt;str&gt; 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA'
+$ reanimation_new  &lt;str&gt; 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA', 'NA'
+</code></pre>
+</div>
+</div>
+<div id="95b0bf6e" class="cell" data-execution_count="35">
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>pop <span class="op">=</span> pl.read_csv(<span class="st">"data/france_departement_population.csv"</span>)</span>
+<span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a>pop.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 101
+Columns: 2
+$ departement &lt;str&gt; '01', '02', '03', '04', '05', '06', '07', '08', '09', '10'
+$ population  &lt;i64&gt; 643350, 534490, 337988, 163915, 141284, 1083310, 325712, 273579, 153153, 310020
+</code></pre>
+</div>
+</div>
+<div id="9f3cbbf8" class="cell" data-execution_count="36">
+<div class="sourceCode cell-code" id="cb70"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>fr_city <span class="op">=</span> pl.read_csv(<span class="st">"data/france_cities.csv"</span>)</span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>fr_city.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 58
+Columns: 5
+$ city       &lt;str&gt; 'Paris', 'Lyon', 'Marseille', 'Lille', 'Nice', 'Toulouse', 'Bordeaux', 'Rouen', 'Strasbourg', 'Nantes'
+$ lat        &lt;f64&gt; 48.8667, 45.77, 43.29, 50.65, 43.715, 43.62, 44.85, 49.4304, 48.58, 47.2104
+$ lon        &lt;f64&gt; 2.3333, 4.83, 5.375, 3.08, 7.265, 1.4499, -0.595, 1.08, 7.75, -1.59
+$ population &lt;i64&gt; 9904000, 1423000, 1400000, 1044000, 927000, 847000, 803000, 532559, 439972, 438537
+$ admin_name &lt;str&gt; 'Ile-de-France', 'Auvergne-Rhone-Alpes', "Provence-Alpes-Cote d'Azur", 'Hauts-de-France', "Provence-Alpes-Cote d'Azur", 'Occitanie', 'Nouvelle-Aquitaine', 'Normandie', 'Grand Est', 'Pays de la Loire'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="italy-covid-data" class="level2" data-number="22.13">
+<h2 data-number="22.13" class="anchored" data-anchor-id="italy-covid-data"><span class="header-section-number">22.13</span> Italy COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png"></h2>
+<div id="33134467" class="cell" data-execution_count="37">
+<div class="sourceCode cell-code" id="cb72"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb72-1"><a href="#cb72-1" aria-hidden="true" tabindex="-1"></a>covid <span class="op">=</span> pl.read_csv(<span class="st">"data/it_province_covid.csv"</span>)</span>
+<span id="cb72-2"><a href="#cb72-2" aria-hidden="true" tabindex="-1"></a>covid.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 68694
+Columns: 4
+$ date     &lt;str&gt; '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24', '2020-02-24'
+$ region   &lt;str&gt; 'Abruzzo', 'Abruzzo', 'Abruzzo', 'Abruzzo', 'Basilicata', 'Basilicata', 'Calabria', 'Calabria', 'Calabria', 'Calabria'
+$ province &lt;str&gt; "L'Aquila", 'Teramo', 'Pescara', 'Chieti', 'Potenza', 'Matera', 'Cosenza', 'Catanzaro', 'Reggio di Calabria', 'Crotone'
+$ cases    &lt;i64&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+</code></pre>
+</div>
+</div>
+<div id="a1551fdf" class="cell" data-execution_count="38">
+<div class="sourceCode cell-code" id="cb74"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb74-1"><a href="#cb74-1" aria-hidden="true" tabindex="-1"></a>it_city <span class="op">=</span> pl.read_csv(<span class="st">"data/it_cities.csv"</span>)</span>
+<span id="cb74-2"><a href="#cb74-2" aria-hidden="true" tabindex="-1"></a>it_city.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 388
+Columns: 4
+$ city_name &lt;str&gt; 'Rome', 'Milan', 'Naples', 'Turin', 'Palermo', 'Genoa', 'Bologna', 'Florence', 'Catania', 'Bari'
+$ lon       &lt;f64&gt; 12.51133, 9.18951, 14.26811, 7.68682, 13.33561, 8.94439, 11.33875, 11.24626, 15.07041, 16.8554
+$ lat       &lt;f64&gt; 41.89193, 45.46427, 40.85216, 45.07049, 38.13205, 44.40478, 44.49381, 43.77925, 37.49223, 41.11148
+$ pop       &lt;i64&gt; 2318895, 1236837, 959470, 870456, 648260, 580223, 366133, 349296, 290927, 277387
+</code></pre>
+</div>
+</div>
+</section>
+<section id="geographic-data" class="level2" data-number="22.14">
+<h2 data-number="22.14" class="anchored" data-anchor-id="geographic-data"><span class="header-section-number">22.14</span> Geographic Data <img style="height:0.8em; width: auto" src="img/spatial.png"></h2>
+<div id="2b5a7b9b" class="cell" data-execution_count="39">
+<div class="sourceCode cell-code" id="cb76"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb76-1"><a href="#cb76-1" aria-hidden="true" tabindex="-1"></a>city <span class="op">=</span> pl.read_csv(<span class="st">"data/geo_french_city.csv"</span>)</span>
+<span id="cb76-2"><a href="#cb76-2" aria-hidden="true" tabindex="-1"></a>city.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 58
+Columns: 5
+$ city       &lt;str&gt; 'Paris', 'Lyon', 'Marseille', 'Lille', 'Nice', 'Toulouse', 'Bordeaux', 'Rouen', 'Strasbourg', 'Nantes'
+$ lat        &lt;f64&gt; 48.8667, 45.77, 43.29, 50.65, 43.715, 43.62, 44.85, 49.4304, 48.58, 47.2104
+$ lon        &lt;f64&gt; 2.3333, 4.83, 5.375, 3.08, 7.265, 1.4499, -0.595, 1.08, 7.75, -1.59
+$ population &lt;i64&gt; 9904000, 1423000, 1400000, 1044000, 927000, 847000, 803000, 532559, 439972, 438537
+$ admin_name &lt;str&gt; 'Ile-de-France', 'Auvergne-Rhone-Alpes', "Provence-Alpes-Cote d'Azur", 'Hauts-de-France', "Provence-Alpes-Cote d'Azur", 'Occitanie', 'Nouvelle-Aquitaine', 'Normandie', 'Grand Est', 'Pays de la Loire'
+</code></pre>
+</div>
+</div>
+<div id="f47ac6e4" class="cell" data-execution_count="40">
+<div class="sourceCode cell-code" id="cb78"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb78-1"><a href="#cb78-1" aria-hidden="true" tabindex="-1"></a>pmetro <span class="op">=</span> pl.read_csv(<span class="st">"data/geo_paris_metro.csv"</span>)</span>
+<span id="cb78-2"><a href="#cb78-2" aria-hidden="true" tabindex="-1"></a>pmetro.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 371
+Columns: 7
+$ name       &lt;str&gt; 'La Defense - Grande Arche', 'Esplanade de la Defense', 'Pont de Neuilly (Avenue de Madrid)', "Les Sablons (Jardin d'acclimatation)", 'Argentine', 'Charles De Gaulle-Etoile', 'George-V', 'Franklin D.Roosevelt', 'Champs-Elysees-Clemenceau', 'Concorde'
+$ line       &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ line_color &lt;str&gt; '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00', '#ffbe00'
+$ lon        &lt;f64&gt; 2.237018056395013, 2.247932435324861, 2.260515077888117, 2.271686721050983, 2.289322589613773, 2.295904906076514, 2.300560451248796, 2.30747079344783, 2.313545549946741, 2.322943412243541
+$ lat        &lt;f64&gt; 48.892187076449495, 48.88863121777117, 48.884708201322525, 48.88119152058607, 48.87559404986666, 48.87514981973562, 48.872023809500426, 48.86980822019895, 48.86790534489708, 48.86628580458387
+$ lon_end    &lt;str&gt; '2.247932435324861', '2.260515077888117', '2.271686721050983', '2.289322589613773', '2.295904906076514', '2.300560451248796', '2.30747079344783', '2.313545549946741', '2.322943412243541', '2.330129877112861'
+$ lat_end    &lt;str&gt; '48.88863121777117', '48.884708201322525', '48.88119152058607', '48.87559404986666', '48.87514981973562', '48.872023809500426', '48.86980822019895', '48.86790534489708', '48.86628580458387', '48.864343778733904'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="u.s.-storms" class="level2" data-number="22.15">
+<h2 data-number="22.15" class="anchored" data-anchor-id="u.s.-storms"><span class="header-section-number">22.15</span> U.S. Storms <img style="height:0.8em; width: auto" src="img/spatial.png"></h2>
+<div id="b860766e" class="cell" data-execution_count="41">
+<div class="sourceCode cell-code" id="cb80"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb80-1"><a href="#cb80-1" aria-hidden="true" tabindex="-1"></a>storm <span class="op">=</span> pl.read_csv(<span class="st">"data/storms.csv"</span>)</span>
+<span id="cb80-2"><a href="#cb80-2" aria-hidden="true" tabindex="-1"></a>storm.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 25112
+Columns: 12
+$ year     &lt;i64&gt; 1950, 1950, 1950, 1950, 1950, 1950, 1950, 1950, 1950, 1950
+$ month    &lt;i64&gt; 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
+$ day      &lt;i64&gt; 12, 12, 12, 12, 13, 13, 13, 13, 14, 14
+$ hour     &lt;i64&gt; 0, 6, 12, 18, 0, 6, 12, 18, 0, 6
+$ name     &lt;str&gt; 'Able', 'Able', 'Able', 'Able', 'Able', 'Able', 'Able', 'Able', 'Able', 'Able'
+$ letter   &lt;str&gt; 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A', 'A'
+$ doy      &lt;i64&gt; 224, 224, 224, 224, 225, 225, 225, 225, 226, 226
+$ lon      &lt;f64&gt; -55.5, -56.3, -57.4, -58.6, -60.0, -61.1, -62.2, -63.2, -63.8, -64.6
+$ lat      &lt;f64&gt; 17.1, 17.7, 18.2, 19.0, 20.0, 20.7, 21.3, 22.0, 22.7, 23.1
+$ status   &lt;str&gt; 'TS', 'TS', 'TS', 'TS', 'TS', 'TS', 'TS', 'TS', 'TS', 'TS'
+$ category &lt;i64&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+$ wind     &lt;i64&gt; 35, 40, 45, 50, 50, 50, 55, 55, 60, 60
+</code></pre>
+</div>
+</div>
+<div id="c8e37647" class="cell" data-execution_count="42">
+<div class="sourceCode cell-code" id="cb82"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb82-1"><a href="#cb82-1" aria-hidden="true" tabindex="-1"></a>gender <span class="op">=</span> pl.read_csv(<span class="st">"data/storm_gender.csv"</span>)</span>
+<span id="cb82-2"><a href="#cb82-2" aria-hidden="true" tabindex="-1"></a>gender.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 262
+Columns: 3
+$ name   &lt;str&gt; 'Abby', 'Able', 'Agnes', 'Alberto', 'Alex', 'Alice', 'Alicia', 'Allen', 'Allison', 'Alma'
+$ gender &lt;str&gt; 'female', 'male', 'female', 'male', 'male', 'female', 'female', 'male', 'female', 'female'
+$ prob   &lt;f64&gt; 1.0, 1.0, 1.0, 1.0, 0.9634, 1.0, 1.0, 0.9936, 0.9987, 0.9867
+</code></pre>
+</div>
+</div>
+<div id="c36fadda" class="cell" data-execution_count="43">
+<div class="sourceCode cell-code" id="cb84"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb84-1"><a href="#cb84-1" aria-hidden="true" tabindex="-1"></a>storm_type <span class="op">=</span> pl.read_csv(<span class="st">"data/storm_codes.csv"</span>)</span>
+<span id="cb84-2"><a href="#cb84-2" aria-hidden="true" tabindex="-1"></a>storm_type.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 9
+Columns: 2
+$ status      &lt;str&gt; 'TD', 'TS', 'HU', 'EX', 'SD', 'SS', 'LO', 'WV', 'DB'
+$ status_name &lt;str&gt; 'tropical depression', 'tropical storm', 'hurricane', 'extratropical cyclone', 'subtropical depression', 'subtropical storm', 'low', 'tropical wave', 'disturbance'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="shakespeare-plays" class="level2" data-number="22.16">
+<h2 data-number="22.16" class="anchored" data-anchor-id="shakespeare-plays"><span class="header-section-number">22.16</span> Shakespeare Plays <img style="height:0.8em; width: auto" src="img/text.png"></h2>
+<div id="91635bb0" class="cell" data-execution_count="44">
+<div class="sourceCode cell-code" id="cb86"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb86-1"><a href="#cb86-1" aria-hidden="true" tabindex="-1"></a>play <span class="op">=</span> pl.read_csv(<span class="st">"data/shakespeare_plays.csv"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb86-2"><a href="#cb86-2" aria-hidden="true" tabindex="-1"></a>play.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 37
+Columns: 5
+$ play           &lt;str&gt; "All's Well That Ends Well", 'Antony and Cleopatra', 'As You Like It', 'Comedie of Errors', 'Coriolanus', 'Cymbeline', 'Hamlet', 'Henry IV, Pt. 1', 'Henry IV, Pt. 2', 'Henry V'
+$ genre          &lt;str&gt; 'comedy', 'tragedy', 'comedy', 'comedy', 'tragedy', 'tragedy', 'tragedy', 'history', 'history', 'history'
+$ year_post_quem &lt;i64&gt; 1602, 1606, 1599, 1592, 1607, 1609, 1600, 1597, 1597, 1598
+$ year_ante_quem &lt;i64&gt; 1603, 1607, 1600, 1593, 1608, 1610, 1601, 1598, 1598, 1599
+$ problem_play   &lt;i64&gt; 1, 0, 0, 0, 0, 1, 0, 0, 0, 0
+</code></pre>
+</div>
+</div>
+<div id="abfd9430" class="cell" data-execution_count="45">
+<div class="sourceCode cell-code" id="cb88"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb88-1"><a href="#cb88-1" aria-hidden="true" tabindex="-1"></a>line <span class="op">=</span> pl.read_csv(<span class="st">"data/shakespeare_lines.csv"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>, <span class="st">"1.NA"</span>])</span>
+<span id="cb88-2"><a href="#cb88-2" aria-hidden="true" tabindex="-1"></a>line.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 112102
+Columns: 9
+$ play         &lt;str&gt; "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well"
+$ act          &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ scene        &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ act_scene    &lt;f64&gt; 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1
+$ globalnumber &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ number       &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ full_name    &lt;str&gt; 'Countess of Roussillon', 'Countess of Roussillon', 'Bertram, Count of Roussillon', 'Bertram, Count of Roussillon', 'Bertram, Count of Roussillon', 'Bertram, Count of Roussillon', 'Lafew', 'Lafew', 'Lafew', 'Lafew'
+$ text         &lt;str&gt; 'In deliuering my sonne from me, I burie a se -', 'cond husband.', 'And I in going Madam, weep ore my', 'fathers death anew; but I must attend his maie -', 'sties command, to whom I am now in Ward, ouermore', 'in subieion.', 'You shall find of the King a husband Madame,', 'you sir a father. He that so generally is at all times good,', 'must of necessitie hold his vertue to you, whose worthi -', 'nesse would stirre it vp where it wanted rather then lack'
+$ speech_id    &lt;i64&gt; 1, 1, 2, 2, 2, 2, 3, 3, 3, 3
+</code></pre>
+</div>
+</div>
+<div id="e1b8b363" class="cell" data-execution_count="46">
+<div class="sourceCode cell-code" id="cb90"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb90-1"><a href="#cb90-1" aria-hidden="true" tabindex="-1"></a>people <span class="op">=</span> pl.read_csv(<span class="st">"data/shakespeare_people.csv"</span>, null_values<span class="op">=</span>[<span class="st">"NA"</span>])</span>
+<span id="cb90-2"><a href="#cb90-2" aria-hidden="true" tabindex="-1"></a>people.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1615
+Columns: 4
+$ play       &lt;str&gt; "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well", "All's Well That Ends Well"
+$ full_name  &lt;str&gt; 'King of France', 'Duke of Florence', 'Bertram, Count of Roussillon', 'Lafew', 'Parolles', 'Rinaldo', 'Lavatch', "Countess's Page", 'Gentleman', 'Countess of Roussillon'
+$ short_name &lt;str&gt; 'KING.', 'DUKE.', 'BER.', 'LAF.', 'PAR.', 'STEW.', 'CLO.', 'PAGE.', 'GENT.', 'COUNT.'
+$ gender     &lt;str&gt; 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'male', 'female'
+</code></pre>
+</div>
+</div>
+</section>
+<section id="wikipedia-authors" class="level2" data-number="22.17">
+<h2 data-number="22.17" class="anchored" data-anchor-id="wikipedia-authors"><span class="header-section-number">22.17</span> Wikipedia Authors <img style="height:0.8em; width: auto" src="img/text.png"></h2>
+<div id="53316cd9" class="cell" data-execution_count="47">
+<div class="sourceCode cell-code" id="cb92"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb92-1"><a href="#cb92-1" aria-hidden="true" tabindex="-1"></a>wiki <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_meta.csv.gz"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb92-2"><a href="#cb92-2" aria-hidden="true" tabindex="-1"></a>wiki.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 75
+Columns: 7
+$ doc_id &lt;str&gt; 'Marie de France', 'Geoffrey Chaucer', 'John Gower', 'William Langland', 'Margery Kempe', 'Thomas Malory', 'Thomas More', 'Edmund Spenser', 'Walter Raleigh', 'Philip Sidney'
+$ born   &lt;i64&gt; 1160, 1343, 1330, 1332, 1373, 1405, 1478, 1552, 1552, 1554
+$ died   &lt;i64&gt; 1215, 1400, 1408, 1386, 1438, 1471, 1535, 1599, 1618, 1586
+$ era    &lt;str&gt; 'Early', 'Early', 'Early', 'Early', 'Early', 'Early', 'Sixteenth C', 'Sixteenth C', 'Sixteenth C', 'Sixteenth C'
+$ gender &lt;str&gt; 'female', 'male', 'male', 'male', 'female', 'male', 'male', 'male', 'male', 'male'
+$ link   &lt;str&gt; 'Marie_de_France', 'Geoffrey_Chaucer', 'John_Gower', 'William_Langland', 'Margery_Kempe', 'Thomas_Malory', 'Thomas_More', 'Edmund_Spenser', 'Walter_Raleigh', 'Philip_Sidney'
+$ short  &lt;str&gt; 'Marie d. F.', 'Chaucer', 'Gower', 'Langland', 'Kempe', 'Malory', 'More', 'Spenser', 'Raleigh', 'Sidney'
+</code></pre>
+</div>
+</div>
+<div id="575c7290" class="cell" data-execution_count="48">
+<div class="sourceCode cell-code" id="cb94"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb94-1"><a href="#cb94-1" aria-hidden="true" tabindex="-1"></a>anno <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_authors_anno.csv.gz"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb94-2"><a href="#cb94-2" aria-hidden="true" tabindex="-1"></a>anno.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 407698
+Columns: 11
+$ doc_id        &lt;str&gt; 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France'
+$ sid           &lt;i64&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1
+$ tid           &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ token         &lt;str&gt; 'Marie', 'de', 'France', 'was', 'a', 'poet', 'possibly', 'born', 'in', 'what'
+$ token_with_ws &lt;str&gt; 'Marie ', 'de ', 'France ', 'was ', 'a ', 'poet ', 'possibly ', 'born ', 'in ', 'what '
+$ lemma         &lt;str&gt; 'Marie', 'de', 'France', 'be', 'a', 'poet', 'possibly', 'bear', 'in', 'what'
+$ upos          &lt;str&gt; 'PROPN', 'PROPN', 'PROPN', 'AUX', 'DET', 'NOUN', 'ADV', 'VERB', 'SCONJ', 'PRON'
+$ xpos          &lt;str&gt; 'NNP', 'NNP', 'NNP', 'VBD', 'DT', 'NN', 'RB', 'VBN', 'IN', 'WP'
+$ feats         &lt;str&gt; 'Number=Sing', 'Number=Sing', 'Number=Sing', 'Mood=Ind|Number=Sing|Person=3|Tense=Past|VerbForm=Fin', 'Definite=Ind|PronType=Art', 'Number=Sing', 'NA', 'Tense=Past|VerbForm=Part|Voice=Pass', 'NA', 'PronType=Int'
+$ tid_source    &lt;i64&gt; 6, 1, 1, 6, 6, 0, 8, 6, 13, 13
+$ relation      &lt;str&gt; 'nsubj', 'flat', 'flat', 'cop', 'det', 'root', 'advmod', 'acl', 'mark', 'nsubj'
+</code></pre>
+</div>
+</div>
+<div id="93faec69" class="cell" data-execution_count="49">
+<div class="sourceCode cell-code" id="cb96"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb96-1"><a href="#cb96-1" aria-hidden="true" tabindex="-1"></a>cite <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_citations.csv"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb96-2"><a href="#cb96-2" aria-hidden="true" tabindex="-1"></a>cite.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 377
+Columns: 2
+$ doc_id  &lt;str&gt; 'Marie de France', 'Geoffrey Chaucer', 'Geoffrey Chaucer', 'Geoffrey Chaucer', 'Geoffrey Chaucer', 'Geoffrey Chaucer', 'Geoffrey Chaucer', 'John Gower', 'John Gower', 'John Gower'
+$ doc_id2 &lt;str&gt; 'Geoffrey Chaucer', 'William Langland', 'John Gower', 'John Dryden', 'Philip Sidney', 'Charles Dickens', 'William Shakespeare', 'William Langland', 'Geoffrey Chaucer', 'C. S. Lewis'
+</code></pre>
+</div>
+</div>
+<div id="b8e11983" class="cell" data-execution_count="50">
+<div class="sourceCode cell-code" id="cb98"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb98-1"><a href="#cb98-1" aria-hidden="true" tabindex="-1"></a>cocite <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_cocitations.csv"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb98-2"><a href="#cb98-2" aria-hidden="true" tabindex="-1"></a>cocite.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 2114
+Columns: 3
+$ doc_id     &lt;str&gt; 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France'
+$ doc_id_out &lt;str&gt; 'Matthew Arnold', 'Oscar Wilde', 'Samuel Pepys', 'T. S. Eliot', 'Thomas Malory', 'W. H. Auden', 'Walter Raleigh', 'William Blake', 'William Langland', 'William Shakespeare'
+$ count      &lt;i64&gt; 1, 2, 1, 1, 1, 1, 1, 1, 1, 2
+</code></pre>
+</div>
+</div>
+<div id="33354c43" class="cell" data-execution_count="51">
+<div class="sourceCode cell-code" id="cb100"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb100-1"><a href="#cb100-1" aria-hidden="true" tabindex="-1"></a>rev <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_page_revisions.csv"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb100-2"><a href="#cb100-2" aria-hidden="true" tabindex="-1"></a>rev.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 35470
+Columns: 5
+$ doc_id   &lt;str&gt; 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France'
+$ user     &lt;str&gt; 'YurikBot', 'YurikBot', 'Ccarroll', '63.231.20.88', 'ExplicitImplicity', 'ExplicitImplicity', 'Adam keller', 'Adam keller', '209.174.134.1', '74.71.36.72'
+$ datetime &lt;str&gt; '2006-07-06T23:24:54Z', '2006-07-24T18:39:08Z', '2006-09-10T13:36:44Z', '2006-09-18T04:59:53Z', '2006-09-23T22:27:20Z', '2006-09-23T22:31:03Z', '2006-10-03T18:18:09Z', '2006-10-03T18:19:32Z', '2006-10-10T18:48:26Z', '2006-10-11T05:29:32Z'
+$ size     &lt;i64&gt; 3061, 3085, 3085, 3105, 3104, 3132, 3140, 3132, 3160, 3132
+$ comment  &lt;str&gt; 'robot  Adding: [[it:Maria di Francia]]', 'robot  Adding: [[pt:Maria de França]]', null, null, 'i believe it is stupid to translate one word, but not the other. revert if you think otherwise.', null, null, null, null, null
+</code></pre>
+</div>
+</div>
+<div id="3b1e0d66" class="cell" data-execution_count="52">
+<div class="sourceCode cell-code" id="cb102"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb102-1"><a href="#cb102-1" aria-hidden="true" tabindex="-1"></a>views <span class="op">=</span> pl.read_csv(<span class="st">"data/wiki_uk_page_views.csv"</span>, ignore_errors<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb102-2"><a href="#cb102-2" aria-hidden="true" tabindex="-1"></a>views.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 4490
+Columns: 5
+$ doc_id &lt;str&gt; 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France', 'Marie de France'
+$ year   &lt;i64&gt; 2023, 2023, 2023, 2023, 2023, 2023, 2023, 2023, 2023, 2023
+$ month  &lt;i64&gt; 8, 8, 8, 8, 8, 8, 8, 8, 8, 8
+$ day    &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ views  &lt;i64&gt; 121, 138, 138, 129, 104, 139, 107, 109, 127, 117
+</code></pre>
+</div>
+</div>
+</section>
+<section id="amazon-reviews" class="level2" data-number="22.18">
+<h2 data-number="22.18" class="anchored" data-anchor-id="amazon-reviews"><span class="header-section-number">22.18</span> Amazon Reviews <img style="height:0.8em; width: auto" src="img/text.png"></h2>
+</section>
+<section id="imdb-reviews" class="level2" data-number="22.19">
+<h2 data-number="22.19" class="anchored" data-anchor-id="imdb-reviews"><span class="header-section-number">22.19</span> IMDb Reviews <img style="height:0.8em; width: auto" src="img/text.png"></h2>
+</section>
+<section id="ag-news" class="level2" data-number="22.20">
+<h2 data-number="22.20" class="anchored" data-anchor-id="ag-news"><span class="header-section-number">22.20</span> AG News <img style="height:0.8em; width: auto" src="img/text.png"></h2>
+</section>
+<section id="fsa-owi-color-images" class="level2" data-number="22.21">
+<h2 data-number="22.21" class="anchored" data-anchor-id="fsa-owi-color-images"><span class="header-section-number">22.21</span> FSA-OWI Color Images <img style="height:0.8em; width: auto" src="img/vision.png"></h2>
+<div id="1cafba4a" class="cell" data-execution_count="53">
+<div class="sourceCode cell-code" id="cb104"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb104-1"><a href="#cb104-1" aria-hidden="true" tabindex="-1"></a>fsac <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_metadata.csv"</span>)</span>
+<span id="cb104-2"><a href="#cb104-2" aria-hidden="true" tabindex="-1"></a>fsac.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1615
+Columns: 7
+$ filename &lt;i64&gt; 2017877351, 2017877359, 2017877451, 2017877502, 2017877452, 2017877453, 2017877454, 2017877476, 2017877477, 2017877478
+$ year     &lt;i64&gt; 1939, 1939, 1939, 1939, 1939, 1939, 1939, 1939, 1939, 1939
+$ title    &lt;str&gt; 'Commuters, who have just come off the train, waiting for the bus to go home, Lowell, Mass.', 'Railroad cars and factory buildings in Lawrence, Mass.', 'Copper mining and sulfuric acid plant, Copperhill], Tenn.', 'Going to town on Saturday afternoon, Greene County, Ga.', 'Copper mining and sulfuric acid plant, Copperhill], Tenn.', 'A train bringing copper ore out of the mine, Ducktown, Tenn. Fumes from smelting copper for sulfuric acid have destroyed all vegetation and eroded the land', 'Copper mining and sulfuric acid plant, Copperhill], Tenn.', 'Southern U.S., Mississippi?', 'Negroes fishing in creek near cotton plantations outside Belzoni, Miss.', 'Negroes fishing in creek near cotton plantations outside Belzoni, Miss. Delta'
+$ height   &lt;i64&gt; 715, 715, 728, 718, 727, 727, 721, 726, 701, 741
+$ width    &lt;i64&gt; 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024
+$ thm_path &lt;str&gt; 'data/fsac/thm/2017877351.jpg', 'data/fsac/thm/2017877359.jpg', 'data/fsac/thm/2017877451.jpg', 'data/fsac/thm/2017877502.jpg', 'data/fsac/thm/2017877452.jpg', 'data/fsac/thm/2017877453.jpg', 'data/fsac/thm/2017877454.jpg', 'data/fsac/thm/2017877476.jpg', 'data/fsac/thm/2017877477.jpg', 'data/fsac/thm/2017877478.jpg'
+$ med_path &lt;str&gt; 'data/fsac/med/2017877351.jpg', 'data/fsac/med/2017877359.jpg', 'data/fsac/med/2017877451.jpg', 'data/fsac/med/2017877502.jpg', 'data/fsac/med/2017877452.jpg', 'data/fsac/med/2017877453.jpg', 'data/fsac/med/2017877454.jpg', 'data/fsac/med/2017877476.jpg', 'data/fsac/med/2017877477.jpg', 'data/fsac/med/2017877478.jpg'
+</code></pre>
+</div>
+</div>
+<div id="5240cd48" class="cell" data-execution_count="54">
+<div class="sourceCode cell-code" id="cb106"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb106-1"><a href="#cb106-1" aria-hidden="true" tabindex="-1"></a>pca <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_embd_pca.csv"</span>)</span>
+<span id="cb106-2"><a href="#cb106-2" aria-hidden="true" tabindex="-1"></a>pca.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1615
+Columns: 27
+$ filename   &lt;i64&gt; 2017877340, 2017877341, 2017877342, 2017877343, 2017877344, 2017877345, 2017877346, 2017877347, 2017877348, 2017877349
+$ collection &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ pca_01     &lt;f64&gt; 26.946414261517962, 26.03180928373531, 23.977428465187696, 27.372413027786834, 26.775963493601648, 29.688704433759373, 22.560383356092963, 26.471275549444094, 28.500060211125096, 29.012983917735085
+$ pca_02     &lt;f64&gt; 2.8838681066641794, -4.0151681224987925, -6.509384901449003, -8.72011537796381, -2.621036330404228, -7.680836759959633, -6.684295051334128, -8.25296456293328, -13.854839599034868, -11.049196657813303
+$ pca_03     &lt;f64&gt; -8.4158087626552, -3.0187899016394097, -6.526494516191185, -3.1084624557174902, -5.541099285783056, -4.6013021016837135, -4.783395303192906, -3.4022060711773703, -0.5503193639731726, -5.571007441643352
+$ pca_04     &lt;f64&gt; 0.5117242151728799, 2.155630862484716, -6.66017085523895, 2.786715611645848, 1.865795146251501, 8.00748560719616, -4.628244036071128, -2.8595819277610475, -3.9792440379231375, -4.4873843367412665
+$ pca_05     &lt;f64&gt; 2.840699962928839, 7.491285767207149, 5.288296890946774, 9.941192060107578, 12.113936617273671, 10.06667886283912, 7.570228501397422, 6.303810746986007, 7.720349903429827, 5.637651460094473
+$ pca_06     &lt;f64&gt; 5.024931023364635, 1.889559502500547, 0.746271453867712, -0.010583662015610645, 2.3309490098493804, -0.6384893643573303, -8.570599931553254, -8.478691900570967, -4.075477540794237, -1.774427187915658
+$ pca_07     &lt;f64&gt; -4.622542112321488, -3.301535033850022, 0.5250124412518478, 1.0946263444547362, -0.6395932412188174, -1.8252058079678273, -0.18526138841855255, -0.7295367899792083, -0.9921647588668079, -4.572777043912167
+$ pca_08     &lt;f64&gt; 5.694799293873611, -6.322936636434958, -0.7343604088550144, -5.044424542940173, 9.09218842991026, 3.5349675292063227, 2.0400040837126765, 1.0112961661918995, -5.1986018767782385, -4.444387600080634
+$ pca_09     &lt;f64&gt; -2.711471860372599, 0.4965822383165982, -2.654793029610716, -0.709325178370965, -1.0674939897370435, -2.453512074870063, -7.493644220584892, -6.955863946063967, -5.019335151422965, -1.2885743926882278
+$ pca_10     &lt;f64&gt; 0.5201669831986339, 3.181164570314388, -0.9623092865157489, 3.5266642587248955, -1.3561603123021273, -1.9533218571718602, 1.0216362591802763, 0.29752327271501056, 0.16321079176189146, -0.2706331247118192
+$ pca_11     &lt;f64&gt; 2.1354818207201864, 2.7619211242989685, -7.008920579860072, 1.993061693955346, -2.3350398925042612, -1.0817712409288323, -2.9117132319480934, -2.971101615303563, -4.3148726190344595, -5.229263460649101
+$ pca_12     &lt;f64&gt; 11.573813505562672, -1.461023890939191, -4.446051919757339, -1.3242230130420058, 4.334269892072942, 5.503342429294675, -1.3317833122861287, -1.0939444406177286, 0.20638327533253292, -3.5638636019767267
+$ pca_13     &lt;f64&gt; -1.513728111865378, -4.598712967200905, -4.266686121826837, -4.4207017679300655, -5.831847452785828, -3.191794792678384, 0.38853757104259257, 4.130590162286376, 0.06939719297164418, -2.916515272021649
+$ pca_14     &lt;f64&gt; -12.973380765729113, -10.37231701002738, -1.1802478275178374, -10.667592491721226, -11.917299855530981, -8.008262792548836, -1.1797270410067404, -6.59258844542372, -4.253731604954618, -2.1855243892337763
+$ pca_15     &lt;f64&gt; -2.302359139068476, -5.0306196757778885, 0.42540387616768777, -2.4051533612014855, -6.279091261911104, -2.2653537792683043, -3.1371323853896, -3.0275301995777277, -2.913676590244561, 0.6427664288080133
+$ pca_16     &lt;f64&gt; -2.157726902288291, 7.413798032974075, 7.1846116786797865, 5.368308488252078, 3.0436515237511066, 4.635918673999465, 4.437656765937866, 2.95713856842487, 3.988458558762365, 4.851896062628832
+$ pca_17     &lt;f64&gt; -3.147255702581542, 3.9389521694520693, -1.5496543846994923, 0.44490933191662496, -5.935800901629554, -1.9246511269115147, -1.7840897518247938, -3.3854542440273008, -4.107958429278433, 0.6073340587795661
+$ pca_18     &lt;f64&gt; 1.9721576970546648, 1.2922016309697433, 1.9917634518714489, -0.5334795429029527, 1.4663699493489173, 2.1133522117913675, 3.819081029596341, 6.124853195245631, 2.8252940549678733, 1.0365927120851735
+$ pca_19     &lt;f64&gt; -1.847246928685151, -2.05315822540036, -0.6288220073762589, -2.889043414264466, -4.162820649265664, -3.859827656921595, -0.8200758236717609, -1.437874290827405, -1.6614976821809202, 2.5863591335208076
+$ pca_20     &lt;f64&gt; -5.5858169571488485, -3.970232355057472, -2.666497473941302, -4.126564516008671, -3.2629691124678213, -7.191807784739429, -4.3894559871463255, -6.607008496724028, -6.935540966675409, -6.4811551069298465
+$ pca_21     &lt;f64&gt; 0.9848136281712028, 0.7332410649445255, 2.5330299130076264, 1.5726033840728288, 0.4319108932803751, 2.0318487577543745, 3.517269334421489, 4.156439800155245, 1.887811161753562, 3.9109629773812458
+$ pca_22     &lt;f64&gt; -4.854663944706227, -0.6596952995910836, -1.5659518056443689, -0.8846137595673325, -2.7712043105054627, -0.5349442047748599, 0.47273525971871, 1.0903881700954914, 1.2474941682247755, 3.4307820251927725
+$ pca_23     &lt;f64&gt; 1.3643386362482077, 2.8834317821945286, -0.16885193184849093, 2.4546197724593686, -0.33646055884921783, 1.966968381865872, 2.5293062960813617, 1.584123973228832, 1.4688666647091013, 0.7334180788210373
+$ pca_24     &lt;f64&gt; 2.2546575859708815, -0.8584766873124114, 1.9526470266367801, 0.38486566566976727, 3.9178416686425916, 4.957145876212892, 3.793698262078077, 4.062127578253465, 1.0780171084114227, 2.055982189139147
+$ pca_25     &lt;f64&gt; -2.0602041920996688, 2.533325828768082, -1.8383673803281908, 0.6958219466797518, 2.528459833045503, -1.4735570227757513, -4.5478298177443905, -6.45028039488151, -3.113080102572735, -2.3522642645723
+</code></pre>
+</div>
+</div>
+<div id="1f31c1af" class="cell" data-execution_count="55">
+<div class="sourceCode cell-code" id="cb108"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb108-1"><a href="#cb108-1" aria-hidden="true" tabindex="-1"></a>umap <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_embd_umap.csv"</span>)</span>
+<span id="cb108-2"><a href="#cb108-2" aria-hidden="true" tabindex="-1"></a>umap.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1615
+Columns: 4
+$ filename   &lt;i64&gt; 2017877340, 2017877341, 2017877342, 2017877343, 2017877344, 2017877345, 2017877346, 2017877347, 2017877348, 2017877349
+$ collection &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ umap_01    &lt;f64&gt; -3.6540587558823407, -1.69093065881702, -0.9020115097504677, -1.6718186526988814, -3.8837895287183835, -4.67206906232531, -0.4773890319650934, -0.44617962852509496, 0.4521403702975736, 0.5499580419228911
+$ umap_02    &lt;f64&gt; -0.46317151353094166, 4.191898008299419, 4.334607066067264, 4.083124569745702, -0.5882454763234143, -1.0391491909810928, 4.466249493539878, 4.419898647793404, 4.739724545699025, 4.502966144852643
+</code></pre>
+</div>
+</div>
+<div id="4f86ecc9" class="cell" data-execution_count="56">
+<div class="sourceCode cell-code" id="cb110"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb110-1"><a href="#cb110-1" aria-hidden="true" tabindex="-1"></a>knn <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_knn.csv"</span>)</span>
+<span id="cb110-2"><a href="#cb110-2" aria-hidden="true" tabindex="-1"></a>knn.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 80750
+Columns: 6
+$ filename     &lt;i64&gt; 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340
+$ collection   &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ rank         &lt;i64&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
+$ filename_n   &lt;i64&gt; 2017877500, 2017877495, 2017877501, 2017877382, 2017877543, 2017877536, 2017877502, 2017877695, 2017878053, 2017878554
+$ collection_n &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ distance     &lt;f64&gt; 15.121, 16.059, 16.875, 17.492, 17.781, 18.299, 18.341, 18.475, 18.744, 18.749
+</code></pre>
+</div>
+</div>
+<div id="937de5b1" class="cell" data-execution_count="57">
+<div class="sourceCode cell-code" id="cb112"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb112-1"><a href="#cb112-1" aria-hidden="true" tabindex="-1"></a>face <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_nn_face.csv"</span>)</span>
+<span id="cb112-2"><a href="#cb112-2" aria-hidden="true" tabindex="-1"></a>face.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 1428
+Columns: 9
+$ filename   &lt;i64&gt; 2017877340, 2017877340, 2017877350, 2017877350, 2017877351, 2017877351, 2017877351, 2017877351, 2017877351, 2017877351
+$ collection &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ x0         &lt;i64&gt; 727, 305, 416, 343, 652, 493, 808, 523, 137, 220
+$ x1         &lt;i64&gt; 751, 320, 461, 364, 665, 507, 826, 536, 153, 236
+$ y0         &lt;i64&gt; 591, 198, 498, 508, 424, 422, 412, 433, 429, 425
+$ y1         &lt;i64&gt; 620, 219, 554, 540, 440, 440, 433, 452, 449, 446
+$ prob       &lt;f64&gt; 0.9037876129150392, 0.7939763069152832, 0.935672402381897, 0.8085777163505554, 0.9999673366546632, 0.9999202489852904, 0.9974373579025269, 0.997060477733612, 0.988711714744568, 0.9159576892852784
+$ height     &lt;i64&gt; 716, 716, 729, 729, 715, 715, 715, 715, 715, 715
+$ width      &lt;i64&gt; 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024
+</code></pre>
+</div>
+</div>
+<div id="3ab7f9b2" class="cell" data-execution_count="58">
+<div class="sourceCode cell-code" id="cb114"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb114-1"><a href="#cb114-1" aria-hidden="true" tabindex="-1"></a>inst <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_nn_inst.csv"</span>)</span>
+<span id="cb114-2"><a href="#cb114-2" aria-hidden="true" tabindex="-1"></a>inst.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 6789
+Columns: 11
+$ filename   &lt;i64&gt; 2017877340, 2017877340, 2017877340, 2017877340, 2017877341, 2017877341, 2017877341, 2017877341, 2017877341, 2017877341
+$ collection &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ index      &lt;i64&gt; 0, 1, 2, 3, 0, 1, 2, 3, 4, 5
+$ height     &lt;i64&gt; 716, 716, 716, 716, 723, 723, 723, 723, 723, 723
+$ width      &lt;i64&gt; 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024
+$ class      &lt;str&gt; 'person', 'person', 'horse', 'horse', 'cow', 'cow', 'sheep', 'sheep', 'cow', 'cow'
+$ prob       &lt;f64&gt; 0.9984669, 0.99691916, 0.9953393, 0.88148415, 0.9070901, 0.9028333, 0.8535697, 0.77677375, 0.7693128, 0.766978
+$ x0         &lt;f64&gt; 268.05072, 376.52933, 695.0194, 572.73773, 896.56256, 490.50253, 73.55404, 128.58223, 318.72574, 563.67487
+$ y0         &lt;f64&gt; 170.01471, 175.97203, 304.52362, 331.22128, 292.03265, 285.1731, 256.0469, 267.7646, 267.99097, 278.21146
+$ x1         &lt;f64&gt; 335.43195, 455.974, 922.8891, 760.5383, 971.01666, 566.3451, 91.7747, 161.86858, 348.56845, 602.2836
+$ y1         &lt;f64&gt; 427.76477, 423.3916, 592.9412, 587.6622, 335.33896, 322.1879, 269.05463, 290.4493, 291.28812, 302.16083
+</code></pre>
+</div>
+</div>
+<div id="7d5e4b39" class="cell" data-execution_count="59">
+<div class="sourceCode cell-code" id="cb116"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb116-1"><a href="#cb116-1" aria-hidden="true" tabindex="-1"></a>kpnt <span class="op">=</span> pl.read_csv(<span class="st">"data/fsac_nn_kpnt.csv"</span>)</span>
+<span id="cb116-2"><a href="#cb116-2" aria-hidden="true" tabindex="-1"></a>kpnt.glimpse()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Rows: 84524
+Columns: 9
+$ filename   &lt;i64&gt; 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340, 2017877340
+$ collection &lt;str&gt; 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac', 'fsac'
+$ index      &lt;i64&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+$ kpname     &lt;str&gt; 'nose', 'left_eye', 'right_eye', 'left_ear', 'right_ear', 'left_shoulder', 'right_shoulder', 'left_elbow', 'right_elbow', 'left_wrist'
+$ x          &lt;f64&gt; 318.2338, 320.91708, 316.44492, 303.0284, 303.0284, 300.34512, 285.13974, 316.44492, 308.39502, 317.33936
+$ y          &lt;f64&gt; 209.64102, 205.16743, 204.2727, 200.69383, 200.69383, 223.95651, 220.37764, 258.85052, 257.0611, 247.2192
+$ score      &lt;f64&gt; 0.28949517, 0.25708336, 0.24873498, 0.21433875, 0.3622478, 0.07185087, 0.11299975, 0.08416503, 0.13986096, 0.05675417
+$ height     &lt;i64&gt; 716, 716, 716, 716, 716, 716, 716, 716, 716, 716
+$ width      &lt;i64&gt; 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024, 1024
+</code></pre>
+</div>
+</div>
+</section>
+<section id="oxford-flowers" class="level2" data-number="22.22">
+<h2 data-number="22.22" class="anchored" data-anchor-id="oxford-flowers"><span class="header-section-number">22.22</span> Oxford Flowers <img style="height:0.8em; width: auto" src="img/vision.png"></h2>
+</section>
+<section id="caltech-ucsd-birds" class="level2" data-number="22.23">
+<h2 data-number="22.23" class="anchored" data-anchor-id="caltech-ucsd-birds"><span class="header-section-number">22.23</span> Caltech-UCSD Birds <img style="height:0.8em; width: auto" src="img/vision.png"></h2>
+</section>
+<section id="imagenet" class="level2" data-number="22.24">
+<h2 data-number="22.24" class="anchored" data-anchor-id="imagenet"><span class="header-section-number">22.24</span> ImageNet <img style="height:0.8em; width: auto" src="img/vision.png"></h2>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
+          }
+        }
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/taylor-arnold\.github\.io\/eda-py");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+<nav class="page-navigation">
+  <div class="nav-page nav-page-previous">
+      <a href="./21_notes.html" class="pagination-link" aria-label="Notes">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text"><span class="chapter-number">21</span>&nbsp; <span class="chapter-title">Notes</span></span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Taylor Arnold</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p>A <a href="https://distantviewing.org/">Distant Viewing Lab</a> project</p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

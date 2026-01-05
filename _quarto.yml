@@ -11,6 +11,10 @@ book:
   repo-url: https://github.com/taylor-arnold/eda-py
   repo-branch: main
 
+  sidebar:
+    search: true
+    collapse-level: 1
+
   page-footer:
     left: |
       Taylor Arnold
@@ -33,33 +37,34 @@ book:
 
     - part: "Part II: Programming"
       chapters:
-        - 06_strings.qmd
-        - 07_objects.qmd
-        - 08_control.qmd
-        - 09_jsonxml.qmd
-        - 10_api.qmd
+        - 06_program.qmd
+        - 07_strings.qmd
+        - 08_dataformats.qmd
+        - 09_requests.qmd
+
 
     - part: "Part III: Models"
       chapters:
-        - 11_inference.qmd
-        - 12_supervised.qmd
-        - 13_unsupervised.qmd
-        - 14_deeplearning.qmd
-        - 15_transformers.qmd
+        - 10_inference.qmd
+        - 11_supervised.qmd
+        - 12_unsupervised.qmd
+        - 13_deeplearning.qmd
+        - 14_cnnwordvec.qmd
+        - 15_transferlearn.qmd
+
 
     - part: "Part IV: Applications"
       chapters:
-        - 16_textual_data.qmd
-        - 17_network_data.qmd
-        - 18_temporal_data.qmd
-        - 19_spatial_data.qmd
+        - 16_spatial_data.qmd
+        - 17_temporal_data.qmd
+        - 18_network_data.qmd
+        - 19_textual_data.qmd
         - 20_image_data.qmd
-        - 21_audio_data.qmd
-        - 22_movingimage_data.qmd
 
     - part: "Part V: Notes"
       chapters:
-        - 23_notes.qmd
+        - 21_notes.qmd
+        - 22_datasets.qmd
 
 bibliography: refs.bib
 csl: journal-of-combinatorics.csl

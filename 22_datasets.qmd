@@ -1,0 +1,376 @@
+# Datasets {#sec-datasets}
+
+## Setup
+
+This is the standard setup code that we use to load the data science stack of modules used throughout the text.
+
+```{python}
+import polars as pl
+```
+
+## Countries Data
+
+```{python}
+countries = pl.read_csv("data/countries.csv")
+countries.glimpse()
+```
+
+```{python}
+cellphone = pl.read_csv("data/countries_cellphone.csv")
+cellphone.glimpse()
+```
+
+
+```{python}
+borders = pl.read_csv("data/countries_borders.csv")
+borders.glimpse()
+```
+
+## Food Items
+
+```{python}
+food = pl.read_csv("data/food.csv")
+food.glimpse()
+```
+
+```{python}
+diet = pl.read_csv("data/food_diet_restrictions.csv")
+diet.glimpse()
+```
+
+```{python}
+recipe = pl.read_csv("data/food_recipes.csv")
+recipe.glimpse()
+```
+
+## Majors and Salary
+
+```{python}
+major = pl.read_csv("data/majors.csv")
+major.glimpse()
+```
+
+## Criterion Films
+
+```{python}
+film = pl.read_csv("data/criterion.csv")
+film.glimpse()
+```
+
+## Fifty Years of Movies
+
+```{python}
+movie = pl.read_csv("data/movies_50_years.csv")
+movie.glimpse()
+```
+
+```{python}
+color = pl.read_csv("data/movies_50_years_color.csv")
+color.glimpse()
+```
+
+```{python}
+genre = pl.read_csv("data/movies_50_years_genre.csv")
+genre.glimpse()
+```
+
+```{python}
+people = pl.read_csv("data/movies_50_years_people.csv")
+people.glimpse()
+```
+
+## RVA Flights
+
+```{python}
+rva = pl.read_csv("data/flightsrva_flights.csv.gz", null_values=["NA"])
+rva.glimpse()
+```
+
+```{python}
+weather = pl.read_csv("data/flightsrva_weather.csv.gz", null_values=["NA"])
+weather.glimpse()
+```
+
+```{python}
+airport = pl.read_csv("data/flightsrva_airports.csv.gz", null_values=["NA"])
+airport.glimpse()
+```
+
+```{python}
+airline = pl.read_csv("data/flightsrva_airlines.csv.gz", null_values=["NA"])
+airline.glimpse()
+```
+
+```{python}
+plane = pl.read_csv("data/flightsrva_planes.csv.gz", null_values=["NA"])
+plane.glimpse()
+```
+
+
+## What We Eat in America
+
+```{python}
+wweia = pl.read_csv("data/wweia_food.csv", ignore_errors=True)
+wweia.glimpse()
+```
+
+```{python}
+demo = pl.read_csv("data/wweia_demo.csv")
+demo.glimpse()
+```
+
+```{python}
+meta = pl.read_csv("data/wweia_meta.csv")
+meta.glimpse()
+```
+
+## Inference Data
+
+A single column indicating the age at first marriage for 5,534 U.S. women from the 2010 National Survey of Family Growth (NSFG) conducted by the CDC.
+
+```{python}
+marriage = pl.read_csv("data/inference_age_at_mar.csv")
+marriage.glimpse()
+```
+
+Researchers, interested in the relationship between school absenteeism and certain demographic characteristics of children, collected data from 146 randomly sampled students in rural New South Wales, Australia, during a particular school year. The dataset includes the number of days a student was absent during a school year, along with demographic data such as sex, age (in buckets), and learning status.
+
+```{python}
+absent = pl.read_csv("data/inference_absenteeism.csv")
+absent.glimpse()
+```
+
+Experimental data that study the efficacy of treating patients who had a heart attack with a drug called sulphinpyrazone. The data indicate whether a patient was in the treatment group (given the drug) or the control group (given a placebo), and whether the patient lived or died.
+
+```{python}
+sulph = pl.read_csv("data/inference_sulphinpyrazone.csv")
+sulph.glimpse()
+```
+
+Survey dataset of 1,325 UCLA students who completed a survey asking about their height, their fastest driving speed, and their gender.
+
+```{python}
+speed = pl.read_csv("data/inference_speed_sex_height.csv")
+speed.glimpse()
+```
+
+A dataset collected from 104 possums captured in Australia and New Guinea.  Includes measurements of the sizes of parts of their bodies in millimeters, and location data about where they were captured.
+
+```{python}
+possum = pl.read_csv("data/inference_possum.csv")
+possum.glimpse()
+```
+
+## Keylogging Data
+
+```{python}
+klog = pl.read_csv("data/keylogs_class.csv")
+klog.glimpse()
+```
+
+## US Metropolitan Regions <img style="height:0.8em; width: auto" src="img/spatial.png">
+
+```{python}
+metro = pl.read_csv("data/acs_cbsa.csv")
+metro.glimpse()
+```
+
+```{python}
+state = pl.read_csv("data/acs_state.csv")
+state.glimpse()
+```
+
+```{python}
+metro_cw = pl.read_csv("data/acs_cbsa_to_state.csv")
+metro_cw.glimpse()
+```
+
+
+```{python}
+commute = pl.read_csv("data/acs_cbsa_commute_time.csv")
+commute.glimpse()
+```
+
+```{python}
+transit = pl.read_csv("data/acs_cbsa_commute_type.csv")
+transit.glimpse()
+```
+
+```{python}
+hh = pl.read_csv("data/acs_cbsa_hh_income.csv")
+hh.glimpse()
+```
+
+## France COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png">
+
+```{python}
+covid = pl.read_csv("data/france_departement_covid.csv")
+covid.glimpse()
+```
+
+```{python}
+pop = pl.read_csv("data/france_departement_population.csv")
+pop.glimpse()
+```
+
+```{python}
+fr_city = pl.read_csv("data/france_cities.csv")
+fr_city.glimpse()
+```
+
+## Italy COVID Data <img style="height:0.8em; width: auto" src="img/spatial.png">
+
+```{python}
+covid = pl.read_csv("data/it_province_covid.csv")
+covid.glimpse()
+```
+
+```{python}
+it_city = pl.read_csv("data/it_cities.csv")
+it_city.glimpse()
+```
+
+
+## Geographic Data <img style="height:0.8em; width: auto" src="img/spatial.png">
+
+```{python}
+city = pl.read_csv("data/geo_french_city.csv")
+city.glimpse()
+```
+
+```{python}
+pmetro = pl.read_csv("data/geo_paris_metro.csv")
+pmetro.glimpse()
+```
+
+
+## U.S. Storms <img style="height:0.8em; width: auto" src="img/spatial.png">
+
+```{python}
+storm = pl.read_csv("data/storms.csv")
+storm.glimpse()
+```
+
+```{python}
+gender = pl.read_csv("data/storm_gender.csv")
+gender.glimpse()
+```
+
+```{python}
+storm_type = pl.read_csv("data/storm_codes.csv")
+storm_type.glimpse()
+```
+
+## Shakespeare Plays <img style="height:0.8em; width: auto" src="img/text.png">
+
+```{python}
+play = pl.read_csv("data/shakespeare_plays.csv", null_values=["NA"])
+play.glimpse()
+```
+
+```{python}
+line = pl.read_csv("data/shakespeare_lines.csv", null_values=["NA", "1.NA"])
+line.glimpse()
+```
+
+```{python}
+people = pl.read_csv("data/shakespeare_people.csv", null_values=["NA"])
+people.glimpse()
+```
+
+
+## Wikipedia Authors <img style="height:0.8em; width: auto" src="img/text.png">
+
+
+```{python}
+wiki = pl.read_csv("data/wiki_uk_meta.csv.gz", ignore_errors=True)
+wiki.glimpse()
+```
+
+```{python}
+anno = pl.read_csv("data/wiki_uk_authors_anno.csv.gz", ignore_errors=True)
+anno.glimpse()
+```
+
+```{python}
+cite = pl.read_csv("data/wiki_uk_citations.csv", ignore_errors=True)
+cite.glimpse()
+```
+
+```{python}
+cocite = pl.read_csv("data/wiki_uk_cocitations.csv", ignore_errors=True)
+cocite.glimpse()
+```
+
+```{python}
+rev = pl.read_csv("data/wiki_uk_page_revisions.csv", ignore_errors=True)
+rev.glimpse()
+```
+
+```{python}
+views = pl.read_csv("data/wiki_uk_page_views.csv", ignore_errors=True)
+views.glimpse()
+```
+
+## Amazon Reviews <img style="height:0.8em; width: auto" src="img/text.png">
+
+
+## IMDb Reviews <img style="height:0.8em; width: auto" src="img/text.png">
+
+
+## AG News <img style="height:0.8em; width: auto" src="img/text.png">
+
+
+## FSA-OWI Color Images <img style="height:0.8em; width: auto" src="img/vision.png">
+
+```{python}
+fsac = pl.read_csv("data/fsac_metadata.csv")
+fsac.glimpse()
+```
+
+```{python}
+pca = pl.read_csv("data/fsac_embd_pca.csv")
+pca.glimpse()
+```
+
+```{python}
+umap = pl.read_csv("data/fsac_embd_umap.csv")
+umap.glimpse()
+```
+
+```{python}
+knn = pl.read_csv("data/fsac_knn.csv")
+knn.glimpse()
+```
+
+```{python}
+face = pl.read_csv("data/fsac_nn_face.csv")
+face.glimpse()
+```
+
+```{python}
+inst = pl.read_csv("data/fsac_nn_inst.csv")
+inst.glimpse()
+```
+
+```{python}
+kpnt = pl.read_csv("data/fsac_nn_kpnt.csv")
+kpnt.glimpse()
+```
+
+## Oxford Flowers <img style="height:0.8em; width: auto" src="img/vision.png">
+
+
+
+## Caltech-UCSD Birds <img style="height:0.8em; width: auto" src="img/vision.png">
+
+
+
+## ImageNet <img style="height:0.8em; width: auto" src="img/vision.png">
+
+
+
+
+
+
+

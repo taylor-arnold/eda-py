@@ -1,4 +1,4 @@
-# EDA I: Organizing Data {#sec-ch02}
+# EDA I: Organizing Data {#sec-organize}
 
 ```{python}
 #| include: false
@@ -8,18 +8,9 @@ warnings.filterwarnings('ignore')
 
 ## Introduction
 
-We will use a variety of methods to modify our datasets. All of the data
-operations shown in this chapter come from the polars package, the same
-one we used to read in our data in the first place. These operations
-all take a DataFrame as input and produce a modified DataFrame as output.
-This consistency makes it easy to chain operations together and build complex
-data transformations step by step.
-The operations we will learn in this chapter are fundamental building blocks for
-data analysis. While they may seem simple individually, they become powerful
-when combined together.
+We will use a variety of methods to modify our datasets. All data operations shown in this chapter come from the Polars library—the same one we used to read our data. These operations take a DataFrame as input and produce a modified DataFrame as output. This consistency makes it easy to chain operations and build complex data transformations step by step. The operations we learn in this chapter are fundamental building blocks for data analysis; while they may seem simple individually, they become powerful when combined.
 
-We will start this chapter and all subsequent chapters by showing the core 
-modules and datasets that we need to load before getting started:
+We will begin this and every subsequent chapter by listing the core modules and datasets that must be loaded before getting started:
 
 ```{python}
 import numpy as np
@@ -28,396 +19,321 @@ import sklearn
 import statsmodels.formula.api as smf
 import torch
 
-from dsst import Path
+from pathlib import Path
 from mizani.breaks import breaks_width
 from plotnine import *
 from polars import col as c
 
-cities = pl.read_csv("data/acs_cbsa.csv")
+country = pl.read_csv("data/countries.csv")
 ```
 
-New datasets and modules introduced in the chapter will be loaded as they are
-introduced in the text.
+New datasets and modules introduced in this chapter will be loaded when they appear in the text.
 
 ## Sorting Rows
 
-Organizing our data in a meaningful order is often crucial for understanding
-patterns and trends. We will use the `.sort()` method to create a new ordering
-of our dataset by arranging the values according to one or more columns.
-This is particularly useful for identifying extreme values, understanding
-distributions, or preparing data for certain types of analysis. Let's see an
-example of how to sort the cities data by the average percentage of rent spent on 
-income and then break down how it works.
+Organizing data in a meaningful order is often crucial for understanding patterns and trends. We'll use the `.sort()` method to reorder the dataset by arranging rows according to one or more columns. This is particularly useful for identifying extreme values, understanding distributions, or preparing data for specific types of analysis. Let's look at an example of sorting the countries dataset by population, then break down how it works.
 
 ```{python}
 (
-    cities
-    .sort(c.rent_perc_income)
+    country
+    .sort(c.pop)
 )
 ```
 
-There are several important things to note in the code here. First, all of the
-code is wrapped in a pair of parantheses on their own lines, with all
-other lines indented four spaces. Secondly, we start with the dataset on its
-own line and then call the sort method starting on a new line. Third, we use
-the special code `c.` followed by the column name to refer to a column. And 
-finally, the results are printed out by default but do not change any of the
-values in the original dataset itself. After running the above code, `cities`
-still has the same original order. All of these features are shared across the
-entire set of data frame methods.
+There are several important things to note in this code. First, the code is wrapped in a pair of parentheses, each on its own line, and all other lines are indented by four spaces. Second, we place the dataset on its own line and then call the `sort` method on the following line. Third, we use the `c.` prefix followed by the column name to refer to a column. Finally, the results are printed by default, but the original dataset is not modified. After running this code, the `country` column still has its original order. All of these features are shared across the entire set of DataFrame methods.
 
-We can modify the way that sort works by reversing the sorting order by
-setting the `descending` parameter to `True`.
+::: {.callout-note collapse="true"}
+## Selecting columns
+
+The standard way to specify columns in the functions in this chapter is the `c.` format. You can also specify a column using `c("<str>")`, where `<str>` is the column name. This is useful when the column name contains spaces or special characters and cannot be represented using dot notation. Some functions, such as `sort`, also allow specifying the column name directly in quotes without referencing `c`. We will avoid this in our code, but you may encounter it in other sources.
+:::
+
+You can reverse the sorting order of `sort` by setting its `descending` parameter to `True`.
 
 ```{python}
 (
-    cities
-    .sort(c.rent_perc_income, descending=True)
+    country
+    .sort(c.pop, descending=True)
 )
 ```
 
-Now the regions with the highest housing cost burden appear first. This
-descending order is often useful when we want to focus on the most extreme
-cases or identify outliers in our data. We could also sort by multiple values,
-breaking ties successively through all of the variables. The code below for 
-example sorts by quadrant (alphabetical order) and then within each quadrant
-sorts by the average percentage of income spent on rent.
+Now the countries with the highest population burden appear first. This descending order is often useful when we want to focus on the most extreme cases or identify outliers in our data. For example, the code below sorts by region (alphabetical order) and then, within each region, by population.
 
 ```{python}
 (
-    cities
-    .sort(c.quad, c.rent_perc_income)
+    country
+    .sort(c.region, c.pop)
 )
 ```
 
-Finally, we can store a copy of the dataset as a named variable using the 
-following code.
+Finally, store a copy of the dataset in a named variable using the following code:
 
 ```{python}
-cities_saved = (
-    cities
-    .sort(c.quad, c.rent_perc_income)
+country_saved = (
+    country
+    .sort(c.region, c.pop)
 )
 ```
 
-After running, `cities_saved` contains the reordered dataset while `cities`
-continues to contain the original data. The same format can be used to save the
-results of all other methods described in the sections below.
+After running the code, `country_saved` contains the reordered dataset, while `country` still contains the original data. The same format can be used to save the results from the other methods described in the sections below.
 
 ## Selecting Columns
 
-In some cases, particularly if a dataset becomes large, we may want to select
-or reorder the columns in a dataset. This can be done using the `.select` method
-with the same `c.` notation for the column(s) that we want to include. 
+In some cases—particularly when a dataset grows large—you may want to select or reorder its columns. Use the `.select` method with the same `c.` notation to specify the columns to include.
 
 ```{python}
 (
-    cities
-    .select(c.name, c.quad, c.rent_perc_income)
+    country
+    .select(c.iso, c.lat, c.lon)
 )
 ```
 
-Selecting columns is something we will do a lot in this text to make it clear
-which parts of the dataset we want you to look at. It's less important for most
-data science pipelines, but is useful particularly when doing more complex
-transformations such as those in Chapter 4.
+Selecting columns is something we will do frequently in this text to clarify which parts of the dataset we want you to examine. It is less important for most data science pipelines, but it is particularly useful when performing more complex transformations, such as those in @sec-restructure.
 
-There is a similar function `.drop` where we select which columns to remove from
-the data. This can be useful if we have a lot of columns and only want to remove
-a small number of them.
+There is a similar function, `.drop`, which lets us select columns to remove from the data. Dropping columns is useful when a dataset has many columns and you want to remove only a few.
 
 ## Selecting Rows
 
-In many cases, we want to take a subset of the rows from a dataset for a 
-particular analysis or visualization. There are several different functions
-for doing this depending on what we are looking to select by. The method
-`.head()`, for example, selects a given number of rows starting at the top of
-the dataset. The example below takes the first four values.
+Often, we want to take a subset of rows from a dataset for a particular analysis or visualization. There are several functions for doing this, depending on the selection criteria. The `.head()` method, for example, returns a specified number of rows from the top of the dataset. The example below selects the first four rows.
 
 ```{python}
 (
-    cities
-    .head(n = 4)
+    country
+    .head(n=4)
 )
 ```
 
-The method `.tail(n=<int>)` works exactly the same way except that selects rows
-starting from the bottom of the table. The methods `.drop_nulls()` and 
-`.drop_nans()` take no extra arguments and return only rows where there are no
-missing or invalid data values, respectively.
+The method `.tail(n=<int>)` works the same way, except that it selects rows starting from the bottom of the table. The methods `.drop_nulls()` and `.drop_nans()` take no arguments and return only rows that contain no missing or invalid data values, respectively.
 
-The `.sample` method allows for a random selection of rows, which can be 
-selected by either giving the number of rows to select (`n=<int>`) or the
-fraction of rows to select (`fraction=<float>`). Below is an example taking a
-random 20% sample from the dataset.
+The `.sample` method randomly selects rows. You can specify the number of rows with `n=<int>` or a fraction with `fraction=<float>`. Below is an example that takes a random 20% sample of the dataset.
 
 ```{python}
 (
-    cities
+    country
     .sample(fraction=0.2)
 )
 ```
 
-We can also select rows according to a condition defined by the variables in the
-dataset using the `.filter` method. Similar to the sorting method in the previous
-section, we will use the syntax `c.` followed by variable names to define what
-relation(s) exist between the variables. Below is the code to select only those
-rows where the average rent as percentage of income is greater than 35.
+We can select rows that meet a condition defined by the dataset's variables using the `.filter()` method. Similar to the `sort()` method, we use the syntax `c.` followed by variable names to define relationships between variables. Below is code that selects only the rows where the Human Development Index (HDI) is greater than 0.9.
 
 ```{python}
 (
-    cities
-    .filter(c.rent_perc_income > 35)
+    country
+    .filter(c.hdi > 0.9)
 )
 ```
 
-We can also filter based on categorical variables using equality comparisons
-(we will avoid printing this and some other results in future examples in the
-output in order to keep the page from becoming too cluttered).
+We can also filter categorical variables using equality comparisons. To prevent the page from becoming too cluttered, we will avoid printing this and some other results in future examples.
 
 ```{python}
 #| eval: false
 (
-    cities
-    .filter(c.quad == "W")
+    country
+    .filter(c.region == "Europe")
 )
 ```
 
-This selects all regions in the Western quadrant. Notice that we use double
-equals (`==`) for testing equality, not single equals which is used for
-assignment. The resulting dataset contains only those rows where the 'quad'
-variable equals "W".
+This selects all countries in Europe. Note that we use the double-equals operator (`==`) to test equality; a single equals sign (`=`) is used only for assignment. The resulting dataset contains only rows where `region == "Europe"`.
 
-Often, we want to apply multiple conditions simultaneously. We can combine
-conditions using the `&` (and) and `|` (or) operators. When using these
-operators, each condition must be wrapped in parentheses:
+Often, we want to apply multiple conditions simultaneously. We can combine conditions using the `&` (and) and `|` (or) operators. When using these operators, wrap each condition in parentheses:
 
 ```{python}
 #| eval: false
 (
-    cities
-    .filter((c.quad == "W") & (c.rent_perc_income > 10))
+    country
+    .filter((c.region == "Europe") & (c.hdi > 0.9))
 )
 ```
 
-Sometimes we want to know if a value comes from within a larger set of values.
-This can be done with the `.is_in` method in the format shown in the following
-code.
+Sometimes we want to know whether a value belongs to a larger set. We can do this with the `.is_in` method, as shown in the following code. Note that the collection of elements passed to `.is_in` must be enclosed in square brackets. A detailed explanation of the object being created is provided in @sec-programming.
 
 ```{python}
 #| eval: true
 (
-    cities
-    .filter(c.quad.is_in(["W", "S"]))
+    country
+    .filter(c.region.is_in(["Europe", "Africa"]))
 )
 ```
 
-These relationships, along with other binary functions such as `!=` (not equal)
-`>=` (greater than or equal to), will allow us to select rows based on nearly
-any relationship within the dataset that we may need for our analysis.
+These operators, including `!=` (not equal) and `>=` (greater than or equal to), allow us to select rows based on nearly any relationship in the dataset required for our analysis.
 
 ## Grouping Data
 
-There is a special method called `.group_by(...)` that allows us to group a
-dataset by one or more variables using a similar syntax to `.sort(...)`. When
-used in a sequence of methods, the method immediately after will be applied
-individually to each unique group of data where the grouping variable(s) have
-the same value. For example, the following code selects the first city in the
-dataset from each quadrant.
+There is a special method called `.group_by(...)` that allows you to group a dataset by one or more variables using a syntax similar to `.sort(...)`. When used in a method chain, the next method is applied separately to each group of rows that share the same value(s) for the grouping variable(s). For example, the following code selects the first country from each region in the dataset.
 
 ```{python}
 (
-    cities
-    .group_by(c.quad)
+    country
+    .group_by(c.region)
     .head(n=1)
 )
 ```
 
-This can be very useful for different kinds of analysis. For example, we can
-determine the highest density cities in each quadrant using the following code:
+This can be useful for various types of analysis. For example, we can determine the largest countries by population in each region using the following code:
 
 
 ```{python}
 (
-    cities
-    .sort(c.density, descending=True)
-    .group_by(c.quad)
+    country
+    .sort(c.pop, descending=True)
+    .group_by(c.region)
     .head(n=1)
 )
 ```
 
-We will note in the following sections which other methods operate by groups.
+The following sections describe additional methods that can operate on grouped datasets.
 
 ## Adding Columns
 
-Creating or modifying columns in a dataset is a fundamental operation in
-data analysis. We often need to compute new variables based on existing data,
-create indicator variables, or transform existing variables for analysis.
+Creating or modifying columns in a dataset is a fundamental operation in data analysis. Analysts often need to compute new variables from existing data, create indicator (dummy) variables, or transform variables for analysis.
 
-The basic pattern for adding a new column is to use the method `.with_columns()`.
-Within the function, we will indicate the values that we want to create or modify,
-followed by the defintion in terms of existing columns. The following, for 
-example, multiplies the population column (data in millions) by 1000 in order
-to get the population in thousands
+The basic pattern for adding a new column is to use the `.with_columns()` method. In the method call, specify the values you want to create or modify and define them in terms of existing columns. For example, the following multiplies the `population` column (values in millions) by 1,000 to obtain the population in thousands.
 
 ```{python}
 (
-    cities
+    country
     .with_columns(population_1k = c.pop * 1000)
 )
 ```
 
-Common mathematical transformations of variables can be accessed by using 
-a `.` after the variable name and a transformation function such as `sqrt()` or
-`log10()`. Here is an example, just to demonstrate the method, of taking the
-square-root of the population and the sine function of the population, 
-saving them as a new columns.
+Common mathematical transformations of variables can be accessed by using a `.` after the variable name, followed by a transformation function such as `sqrt()` or `log10()`. The following example demonstrates the method: take the square root and the sine of `population`, and save each as a new column.
 
 ```{python}
 #| eval: false
 (
-    cities
+    country
     .with_columns(
-        pop_sqrt = c.pop.sqrt(),
-        pop_sin = c.pop.sin()
+      pop_sqrt = c.pop.sqrt(),
+      pop_sin = c.pop.sin()
     )
 )
 ```
 
-Take note of the format of the code above. When we have a longer definition
-of a new column (or multiple columns at once), put each on its own line and
-indent four additional spaces.
+Note the format of the code above. When a column definition is long (or when defining multiple columns at once), put each definition on its own line and indent it by four spaces.
 
-## Summarizing
+::: {.callout-note collapse="true"}
+## Alias method
 
-While examining individual rows can be informative, we often need to compute
-summary statistics to understand the overall patterns in our data. Polars
-provides powerful tools for aggregation that allow us to compute statistics
-across all rows within specific groups. The `.agg()` method (short for
-aggregate) is the primary tool for computing summary statistics. It allows us
-to specify exactly which statistics we want to compute and for which columns.
+Polars includes a method called `.alias` that can be used within `.with_columns` to create or overwrite a column in a dataset. It was originally the standard technique, but it has largely been replaced by the equals-sign method, which many people, including me, find more intuitive. It's useful to understand only because you'll often see it in the Polars documentation.
+:::
+
+## Aggregation
+
+Although examining individual rows can be informative, we often need summary statistics to understand the overall patterns in our data. Polars provides powerful aggregation tools that let us compute statistics across rows within specific groups. The `.agg()` method (short for "aggregate") is the primary tool for computing summary statistics. It allows us to specify exactly which statistics to compute and for which columns.
 
 ```{python}
 (
-    cities
-    .group_by(c.division)
+    country
+    .group_by(c.region)
     .agg(
-        density_avg = c.density.mean()
+      hdi_avg = c.hdi.mean()
     )
 )
 ```
 
-In this example, we're computing the average population density across all
-regions. The syntax uses the same `c.` followed by the column name, followed
-by the name of the aggregation function and the parantheses to call the function.
-Notice that only the group variable(s) and the columns created in the `.agg()`
-function are in the result.
+In this example, we compute the average HDI across countries within each region. The syntax uses `c.` followed by the column name, then the aggregation function with parentheses. Note that only the grouping variable(s) and the columns created by the `.agg()` function appear in the result.
 
-We can compute multiple statistics at once by including more items in our
-aggregation. Often, it is useful to include a special `pl.len()` value that
-counts the number of rows in each group.
+We can compute multiple statistics at once by including additional items in our aggregation. It is often useful to include the special function `pl.len()`, which counts the number of rows in each group.
 
 ```{python}
 (
-    cities
-    .group_by(c.division)
+    country
+    .group_by(c.region)
     .agg(
-        density_avg = c.density.mean(),
-        density_median = c.density.median(),
+        hdi_avg = c.hdi.mean(),
+        hdi_median = c.hdi.median(),
         count = pl.len()
     )
 )
 ```
 
-This operation computes the average density and count of regions within each
-division of the United States. The result is a new DataFrame where each row
-represents one division and each column represents one of our computed statistics.
-This type of grouped analysis is fundamental for understanding how variables
-differ across categories in our data.
+This operation computes the average density and the number of regions in each division of the United States. The result is a new DataFrame where each row represents a division and each column shows one of the computed statistics. This grouped analysis is essential for understanding how variables vary across categories in our data.
 
-Polars offers a wide variety of aggregation functions that can be used
-within the `.agg()` method. Here are some of the most commonly used functions:
+::: {.callout-note collapse="true"}
+## Aggregating the entire DataFrame
 
-- `.mean()`, `.median()`, `.min()`, `.max()`, `.sum()`, `.quantile()`
-- `.first()`, `.last()`
-- `.any()`, `.all()`
+In some cases, we may want to perform one or more aggregation functions on an entire DataFrame. In Polars, it is not possible to apply the `.agg` method without first grouping the data (this is different from R or Pandas). Instead, use `.select` and the same syntax as `.agg` inside the function call. While using the column-selector function to perform aggregation may seem unusual, it makes sense given how Polars optimizes chains of data processing. The specific reason, however, is well beyond the scope of this text.
+:::
 
-These will cover most use-cases in our analyses.
+Polars provides a wide range of aggregation functions that can be used with the `.agg()` method. Here are some of the most commonly used functions:
+
+- `.mean()`, `.median()`, `.min()`, `.max()`, `.sum()`, `.quantile(<f64>)`
+- `.first()`, `.last()` - `.any()`, `.all()`
+- `.n_unique()`, `.count()`, `.len()`
+- `pl.corr(..., ...)` (correlation)
+- `pl.concat_str(...)`
+
+These cover most use cases in our analyses.
+
+::: {.callout-note collapse="true"}
+## Counting observations
+
+There are three ways to count the number of observations in a group. We can use the `.len()` method applied to any column (it doesn't matter which) to get the total number of rows, or use `.count()` on a column to get the number of non-missing values in that column. The special function `pl.len()` returns the same result as applying `.len()` to any column, but makes it clear that the result does not depend on which column we choose. For this reason, I prefer `pl.len()` unless I specifically want the number of non-missing values. There is also `.n_unique()` to find the number of unique non-missing values in a column.
+:::
+
+## Pipes
+
+The syntax of chaining methods is very powerful. It makes our code more readable, avoids errors from naming intermediate values, and allows Polars to create internally optimized functions that chain the sequence of methods in the most efficient way. One possible roadblock to method chaining is that we only have access to methods built into Polars. To overcome this, Polars allows us to call an arbitrary function with the DataFrame as its first argument using the `.pipe` method. `.pipe` takes the function to apply as its first argument; additional arguments are passed on to the function.
+
+As a simple example, we can apply the built-in Python function `type` to a DataFrame using the `.pipe` method to verify the object's type. The output shows the full Python description of the DataFrame.
+
+```{python}
+(
+    country
+    .pipe(type)
+)
+```
+
+This will be particularly helpful in @sec-graphics, where we will use the `.pipe` method to pass a `DataFrame` to the `ggplot` function to create a data visualization directly within a chain of methods.
 
 ## Further Functions
 
-Let's finish with a few extra functions that are useful to use inside of the
-`with_columns` method. We can create new columns that depend on conditions in our
-existing data using the special function `pl.when`. The code below shows its
-usage in creating a variable that is equal to 1 for the cities in the north and 0
-for other city location's.
+Let's finish with a few additional functions that are useful inside the `with_columns` method. We can create new columns that depend on conditions in our existing data using the special function `pl.when`. The code below shows its use in creating a variable equal to 1 for countries in the Northern Hemisphere and 0 for those in the Southern Hemisphere.
 
 ```{python}
 #| eval: false
 (
-    cities
+    country
     .with_columns(
-        is_north = pl.when(c.quad.is_in(["NE", "NC"])).then(1).otherwise(0)
+        is_north = pl.when(c.lat >= 0).then(1).otherwise(0)
     )
 )
 ```
 
-We can also access the next or previous value of a column using `shift(<num>)`,
-where `<num>` goes a given number of rows above (positive values) or below
-(negative value) for a column. For example, the city data is already sorted by
-the population. The code below shows the percentage larger that each city is
-when compared to the next smallest city in the dataset.
+We can also access the next or previous values of a column using `shift(<i64>)`, where `<i64>` specifies the number of rows to shift: positive values access rows above, and negative values access rows below. For example, the code below shows the percentage by which each country is larger than the next-smallest country in the dataset.
 
 ```{python}
 #| eval: false
 (
-    cities
+    country
+    .sort(c.pop, descending=True)
     .with_columns(
         perc_larger = c.pop / c.pop.shift(-1) * 100
     )
 )
 ```
 
-The `.with_columns` method can also compute values within a group, with any 
-aggregations repeated for each row. However, it does not work with the `group_by`
-function. Rather, we use the `.over()` method for specific column to indicate the
-group. Here, for example, we compute the percentage population of the quadrant
-that each city represents.
+The `.with_columns` method can compute values within a group, returning aggregations repeated for each row. However, it does not work with the `group_by()` function. Instead, use the `.over()` method on a specific column to indicate the grouping. For example, here we compute the percentage that each country occupies within its region.
 
 ```{python}
-#| eval: false
+#| eval: true
 (
-    cities
+    country
     .with_columns(
-        pop_quad = c.pop / c.pop.over("quad").sum() * 100
+        pop_region = c.pop / c.pop.over("region").sum() * 100
     )
+    .sort(c.pop_region, descending=True)
 )
 ```
 
-The `.over()` and `.shift()` methods can also be used inside of `.filter()`.
+The `.over()` and `.shift()` methods can also be used within `.filter()`.
 
 ## R's dplyr and Python Pandas
 
-If you are familiar with dplyr in R or Pandas in python, the code in this chapter
-should seem similar. The specific names have some differences and there are 
-certain quirks that change between the different libraries. But, ultimately the
-important thing is understanding how to compose the methods above to be able to
-flexibly transform data into any format that you need for a specific application.
+If you're familiar with `dplyr` in R or `pandas` in Python, the code in this chapter should feel familiar. Specific function names differ, and each library has its own quirks. Ultimately, the important thing is to understand how to compose the methods above to transform data flexibly into the format you need for a particular application.
 
-Coming from dplyr, the main differences are needing to add `c.` to the front of
-all the column names, using methods in place of pipes (same idea, different
-syntax), and using methods in place of aggregate functions. Some methods change
-names, such as `agg` in place of summarize and `sort` in place of arrange, but
-otherwise work in a similar way.
+If you're coming from dplyr, the main differences are prefixing column names with `c.`, using methods instead of pipes (the same idea, different syntax), and using methods in place of aggregate functions. Some methods are renamed—for example, `agg` replaces `summarize` and `sort` replaces `arrange`—but they otherwise behave similarly.
 
-Transitioning from Pandas is a bit more of a change. However, this comes with
-the benefit that most changes are specifically designed to make the code simplier
-and more consistent. We no longer have an index column that needs to be reset 
-after every aggregation. We also no longer have the aggregation functions
-inside of complex tuples or the eval and query methods inside of an extra layer
-of quotes. 
+Transitioning from Pandas requires a few more changes, but most are designed to make the code simpler and more consistent. We no longer have an index column that needs to be reset after every aggregation. Nor do we have aggregation functions wrapped in complex tuples or the `eval` and `query` methods buried inside an extra layer of quotes.
 
-As with Pandas and dplyr, there are also functions in polars to do pivots and
-table joins. We will see those in Chapter 4. While some of the arguments have
-different names between these three libraries, the differences in these 
-transformations are relatively minor.
+As with Pandas and dplyr, Polars also provides functions for pivots and table joins. We will see those in @sec-restructure. Although some arguments have different names across the three libraries, the differences in these transformations are relatively minor.

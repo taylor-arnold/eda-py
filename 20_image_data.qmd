@@ -1,4 +1,4 @@
-# Image Data {#sec-ch20}
+# Image Data {#sec-image}
 
 ```{python}
 #| include: false

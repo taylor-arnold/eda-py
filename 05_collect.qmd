@@ -1,4 +1,4 @@
-# EDA IV: Collecting Data {#sec-ch05}
+# EDA IV: Collecting Data {#sec-collect}
 
 ```{python}
 #| include: false
@@ -8,279 +8,104 @@ warnings.filterwarnings("ignore")
 
 ## Introduction
 
-It is a common saying within data science that the majority of our time 
-is spent collecting and cleaning our data. If we can collect data in a nice
-format from the start, it will allow us to proceed directly to the exploration
-stage once the data have been collected.
+It's commonly said in data science that most of our time is spent collecting and cleaning data. If we collect data in a clean format from the start, we can proceed directly to the exploration stage.
 
-There are a number of excellent articles that give an extensive overview of how
-to collect and organize data. Hadley Wickham's "Tidy Data", one of the most
-cited papers across all of data science, offers an extensive theoretical
-framework for describing a process for collecting datasets [@ch02:hadley2014tidy].
-Karl Broman and Kara Woo's "Data Organization in Spreadsheets" offers a balance
-between practical advice and an extended discussion of general principles for
-collecting datasets [@ch02:broman2018data]. Catherine D'Iganzio and Lauren
-Klein's *Data Feminism* lays out important considerations about bias, inequality
-and power when collecting and organizing data [@klein2020feminism].
+There are a number of excellent articles that give an extensive overview of how to collect and organize data. Hadley Wickham's "Tidy Data," one of the most cited papers in data science, offers an extensive theoretical framework for describing a process for collecting datasets [@ch02:hadley2014tidy]. Karl Broman and Kara Woo's "Data Organization in Spreadsheets" offers a balance between practical advice and an extended discussion of general principles for collecting datasets [@ch02:broman2018data]. Catherine D'Ignazio and Lauren Klein's *Data Feminism* lays out important considerations about bias, inequality, and power when collecting and organizing data [@klein2020feminism].
 
-This chapter provides a summarized set of advice for organizing and storing data.
-Rather than an extensive discussion of various pros and cons, it primarily
-focuses on the explicit approaches that we recommend. For readers interested in a
-broader coverage, we suggest reading the sources cited above. Because we are not
-using any fancy spreadsheet functions here, any spreadsheet program should work fine. The screenshots come from Microsoft Excel, but the same approach
-will work in Google Sheets, LibreOffice, or another spreadsheet program.
+This chapter provides a concise set of recommendations for organizing and storing data. Rather than an extensive discussion of pros and cons, it focuses on the specific approaches we recommend. For readers seeking broader coverage, see the sources cited above. Because this chapter doesn't use advanced spreadsheet functions, any spreadsheet program should work. The screenshots are from Microsoft Excel, but the same approach works in Google Sheets, LibreOffice, and other spreadsheet programs.
 
 ## What Tables?
 
-The initial step in designing a way to store tabular data is to decide what 
-different tables we are going to have. As we saw in Chapter 4 when discussing
-pivots and melts, the most important characteristic that determines the
-structure of a specific table is the unit of observation. Recall that the unit
-of observation can be a simple value (such as `day` or `plant`) or a
-combination of values (such as `day × plant`). So, we need to decide which
-simple and complex units of observation that we need for our specific
-application. There are two general principles that we should keep in mind in
-this process:
+The initial step in designing storage for tabular data is deciding what different tables we will need. As we saw in Chapter 4 when discussing pivots and melts, the most important characteristic that determines the structure of a specific table is the unit of observation. Recall that the unit of observation can be a simple value (such as `day` or `plant`) or a combination of values (such as `day × plant`). So, we need to decide which simple and complex units of observation we need for our specific application. There are two general principles that we should keep in mind in this process:
 
-- **prefer longer to wider**: When we have a situation where we need to decide
-between a longer and wider formats, prefer the longer format. It is easier to
-extend, easier to check, and there is usually only one long format instead of
-multiple possible wide ones.
-- **respect unit of observation**: When filling in data in a table, a general
-rule is that we only record data that describes the entire unit of observation.
-This is always the case for a simple unit of observation, but can easily be
-broken when we have a complex key. 
+- **prefer longer to wider**: When we have a situation where we need to decide between a longer and wider formats, prefer the longer format. It is easier to extend, easier to check, and there is usually only one long format instead of multiple possible wide ones.
+- **respect unit of observation**: When filling in data in a table, a general rule is that we only record data that describes the entire unit of observation. This is always the case for a simple unit of observation, but can easily be broken when we have a complex key. 
 
-The second principle means that if we have a table for `day × plant` and have
-to store metadata about each plant, that requires a second table with the 
-unit of observation being `plant`. This avoids having to copy data each time we
-observe a plant. In turn, this avoids data inconsistencies. If we need all of the
-data together for our analysis, it is better to merge the tables together once 
-we have collected all of the data.
+The second principle means that if we have a table for `day × plant` and need to store metadata about each plant, we should create a second table whose unit of observation is `plant`. This avoids copying data each time we observe a plant and prevents data inconsistencies. If we need all the data together for our analysis, it is better to merge the tables once we have collected all the data.
 
 ## What Variables?
 
-The second step, once we have the units of observation associated with each table,
-is to decide what columns each table will have. As already discussed, once we have
-the units of observation what should be selected in each of the columns should
-be relatively straightforward once we know what variables are needed for our 
-analysis. One thing to keep in mind is that it is a good idea to include
-one or more columns that serve as a primary key when there is a natural one
-that already exists for your dataset.
+The second step, after we have the units of observation associated with each table, is to decide which columns each table will contain. As discussed, selecting the columns is straightforward once we know which variables our analysis requires. It's a good idea to include one or more columns that serve as a primary key when a natural primary key already exists in your dataset.
 
-In addition to choosing what to put in each column, we also need to decide how
-the data within a column will be formatted. Again, we have a few general rules
-that we can apply to help do this:
+In addition to choosing what to put in each column, we also need to decide how the data in a column will be formatted. Again, we have a few general rules we can apply to help with this:
 
-- **prefer numeric**: If a variable can be stored as a number we should do so.
-Put other information (such as units of measurement or currency type) in another
-variable if needed. As much as possible, use a standard unit of measurement for
-a variable.
-- **use standards**: When we have character variables, the best option is to use
-an externally standardized format (such as USPS state codes or ISO country codes).
-When these do not exist, create and document your own standards as carefully as
-possible.
-- **atomic cells**: Only put a single thing in each variable value. Avoid, for
-example, putting in multiple values separated by commas. If you will ever use only
-part of the variable (say, the area code of a phone number) put it in a separate
-column.
+- **prefer numeric**: If a variable can be stored as a number we should do so. Put other information (such as units of measurement or currency type) in another variable if needed. As much as possible, use a standard unit of measurement for a variable.
+- **use standards**: When we have character variables, the best option is to use an externally standardized format (such as USPS state codes or ISO country codes). When these do not exist, create and document your own standards as carefully as possible.
+- **atomic cells**: Only put a single thing in each variable value. Avoid, for example, putting in multiple values separated by commas. If you will ever use only part of the variable (say, the area code of a phone number) put it in a separate column.
 
-We will come back to the ways to document these decisions through a data 
-dictionary later in the chapter.
+We will return to ways to document these decisions in a data dictionary later in the chapter.
 
 ## What Variable Names?
 
-The final decision we need to make regarding how to store our data are the names
-that we will use for the variables. As we have seen, the variable names in a
-dataset are used to describe the graphics in the grammar of graphics and for
-manipulating data with Pandas. If our names are too complex or difficult to
-remember, it will be more difficult to create data visualizations. However, it
-will also be difficult if the names are too cryptic to remember what they mean.
-When variables contain spaces or other special characters, it can become nearly
-impossible to work within Python without first cleaning up the variable names
-after loading the data.
+The final decision we need to make regarding how to store our data is the names we'll use for the variables. As we've seen, variable names in a dataset are used to describe graphics in the grammar of graphics and to manipulate data with Pandas. If names are too complex or hard to remember, creating data visualizations becomes more difficult. Conversely, names that are too cryptic make it hard to recall their meaning. When variable names contain spaces or other special characters, it can be nearly impossible to work in Python without first cleaning them up after loading the data.
 
-Here are two general rules for naming columns that we will try to follow in our
-work:
+Here are two general rules for naming columns that we should try to follow in our work:
 
-- **allowed characters**: Use only lower-case letters, numbers, and underscores.
-The underscores can be used to represent a space between words. Also, always
-make sure to start the name of a variable with a lower-case letter and not a 
-number or underscore.
-- **simple names**: Do not include extra metadata in the column names, such as
-units, unless they are needed to distinguish two columns. Prefer short but full
-names to complex abbreviations.
+- **allowed characters**: Use only lower-case letters, numbers, and underscores. The underscores can be used to represent a space between words. Also, always make sure to start the name of a variable with a lower-case letter and not a number or underscore.
+- **simple names**: Do not include extra metadata in the column names, such as units, unless they are needed to distinguish two columns. Prefer short but full names to complex abbreviations.
 
-Note that these guidelines apply only to the variable names. We can and should
-use spaces and capital letters in the actual values when they are appropriate.
+Note that these guidelines apply only to variable names. We can and should use spaces and capital letters in actual values where appropriate.
 
 ## Storing Data in Spreadsheets
 
-Now that we have an idea of the main decisions about how to organize our data,
-which we will call the *data schema*, we will turn to the task of actually 
-collecting our data in a spreadsheet program. As with the other sections, we 
-can summarize the best practices with the following set of guidelines:
+Now that we have an idea of the main decisions about how to organize our data, which we will call the *data schema*, we will turn to the task of actually collecting our data in a spreadsheet program. As with the other sections, we can summarize the best practices with the following guidelines:
 
-- **A1**: Always start your data collection in the A1 cell. That is, in the
-upper-left corner of the spreadsheet. The first row contains the column names.
-The other rows contain our data.
-- **sheets as tables**: Each table should be a separate sheet. Name the sheets
-with the names you expect to call the data as Python objects.
-- **just tables**: Do not include any additional information in the sheet outside
-of the tabular format. If you need notes, include them as an extra column or 
-extra table.
-- **minimal formatting**: Some minimal formatting that helps you enter the data
-can be helpful. For example, making the first row bold, sizing the column widths,
-using conditional formatting to highlight data errors. However, you should
-never use formatting to hold any actual data. Use extra columns if you need them.
+- **A1**: Always start your data collection in the A1 cell. That is, in the upper-left corner of the spreadsheet. The first row contains the column names. The other rows contain our data.
+- **sheets as tables**: Each table should be a separate sheet. Name the sheets with the names you expect to call the data as Python objects.
+- **just tables**: Do not include any additional information in the sheet outside of the tabular format. If you need notes, include them as an extra column or  extra table.
+- **minimal formatting**: Some minimal formatting that helps you enter the data can be helpful. For example, making the first row bold, sizing the column widths, using conditional formatting to highlight data errors. However, you should never use formatting to hold any actual data. Use extra columns if you need them.
 
-Most sources on collecting data suggest saving the results from our spreadsheets
-as plain text format. This is a stripped down representation
-of the data that contains no formatting information and is application agnostic.
-Excel, GoogleSheets, LibreOffice, and any other spreadsheet program, should be
-able to save a dataset in a plain text format. The most commonly used format for
-tabular data in data science is called a comma separated value (CSV) file.
-Here, columns are split by commas and each row is on its own line. The CSV format
-only stores a single table, and therefore is not ideal for storing multiple tables at once.
+Most sources on collecting data suggest saving the results from our spreadsheets in a plain-text format. This is a stripped-down representation of the data that contains no formatting information and is application-agnostic. Excel, Google Sheets, LibreOffice, and any other spreadsheet program should be able to save a dataset in a plain-text format. The most commonly used format for tabular data in data science is the comma-separated values (CSV) file. In a CSV, columns are separated by commas and each row is on its own line. The CSV format stores only a single table and therefore is not ideal for storing multiple tables at once.
 
-Our recommendation is a bit less strict about the need to only export data
-as a plain text file. Plain text is the best way for sharing and storing a
-dataset once an analysis is finished, but if we are going to continue adding and
-changing the dataset, it may actually be preferable to store the data as an 
-Excel file (`.xlsx`) or in Google Sheets. As we have seen, the latter can be
-read directly into Python. It also avoids errors that are introduced when
-converting back and forth between Excel and plain text formats. Data can
-be loaded directly from an Excel file as well using `pd.read_excel()`.
-Once finished with the data collection and cleaning process, then it is a
-good idea to store the data in a plain text format for sharing and long-term
-preservation.
+Our recommendation is a bit less strict about the need to export data only as a plain-text file. Plain text is the best way to share and store a dataset once an analysis is finished, but if we will continue adding to and changing the dataset, it may be preferable to store the data as an Excel file (`.xlsx`) or in Google Sheets. As we have seen, the latter (Google Sheets) can be read directly into Python. This also avoids errors introduced when converting back and forth between Excel and plain-text formats. Data can be loaded directly from an Excel file as well using `pd.read_excel()`. Once the data collection and cleaning are finished, it's a good idea to store the data in a plain-text format for sharing and long-term preservation.
 
 ## Data Dictionary
 
-Finally, it is important to document exactly what information is being stored
-in each of the tables and in each table's variables. It is also important to note
-any relations between primary and foreign keys, particularly if these have
-different names. To do this, we can construct a *data dictionary*. Ideally, 
-this will explain, for each variable, basic information such as the variable's
-name, measurement units, and expected character values. Any decisions that
-needed to be made should also be documented. A data dictionary can be a
-simple text file, or can be stored itself as a structured dataset. Often when
-storing data in a spreadsheet program, the data dictionary is included as the
-first or last sheet.
+Finally, it is important to document exactly what information is being stored in each table and its variables. It is also important to note any relationships between primary and foreign keys, especially when they have different names. To do this, we can construct a *data dictionary*. Ideally, this will explain, for each variable, basic information such as the variable's name, measurement units, and expected values or categories. Any decisions that needed to be made should also be documented. A data dictionary can be a simple text file, or it can be stored as a structured dataset. Often, when storing data in a spreadsheet program, the data dictionary is included as the first or last sheet.
 
 ## Special Considerations
 
-The guidelines above capture the primary design issues to consider when designing
-the formats for datasets. Here are some additional considerations that arise from
-time to time:
+The guidelines above summarize the primary issues to consider when designing dataset formats. Here are some additional considerations that arise from time to time:
 
-- **dates**: Dates and times can be particularly error-prone when building
-datasets. There are two general approaches that we recommend. Either record
-each element (year, month, day, hour, and so forth) as separate columns or 
-use the standard formats `YYYY-MM-DD` and `YYYY-MM-DD HH:MM:SS`,
-which are recommended by the International Organization for Standardization
-(ISO 8601).
-- **missing values**: Always use a blank entry to represent a missing value in a
-numeric column. This is a good approach for character variables as well, but it
-is also possible to record one or more special missing value codes depending on
-your use-case.
-- **text and multimedia**: When studying large collections of text, images,
-video, and other multimedia formats, often our tabular dataset contains just
-metadata about the records. The multimedia files (such as `.mp3`, `.mp4` or
-`.png`) files also contain what we should consider to be data. To incorporate
-these, include the file name (and full path if they are not all in the same
-directory) as a column in one of the datasets. 
-- **synthetic keys**: Sometimes we need a primary key in a table even though a
-good natural key does not exist. We also may want to replace a key with multiple
-columns with a single key. To do this, we can use an algorithm to fill in
-unique ids, such as a UUID.
+- **dates**: Dates and times can be particularly error-prone when building datasets. There are two general approaches that we recommend. Either record each element (year, month, day, hour, and so forth) as separate columns or use the standard formats `YYYY-MM-DD` and `YYYY-MM-DD HH:MM:SS`, which are recommended by the International Organization for Standardization (ISO 8601).
+- **missing values**: Always use a blank entry to represent a missing value in a numeric column. This is a good approach for character variables as well, but it is also possible to record one or more special missing value codes depending on your use-case.
+- **text and multimedia**: When studying large collections of text, images, video, and other multimedia formats, often our tabular dataset contains just metadata about the records. The multimedia files (such as `.mp3`, `.mp4` or `.png`) files also contain what we should consider to be data. To incorporate these, include the file name (and full path if they are not all in the same directory) as a column in one of the datasets. 
+- **synthetic keys**: Sometimes we need a primary key in a table even though a good natural key does not exist. We also may want to replace a key with multiple columns with a single key. To do this, we can use an algorithm to fill in unique ids, such as a UUID.
 
-We will see examples of all of these either in the example below or in the other
-chapters of this text.
+We will see examples of all of these either in the example below or in other chapters of this text.
 
 ## Worked Example
 
-We will now walk through an example of how to put these steps into action by 
-storing information about a set of cookbooks and their authors. We will need
-two tables for this: one with the unit of analysis being `cookbooks` and the
-other being `authors`. Here is what the cookbook table might look like before
-filling in any data:
+We will now walk through an example of how to put these steps into action by storing information about a set of cookbooks and their authors. We'll create two tables for this: one with the unit of analysis `cookbooks` and the other `authors`. Here is what the cookbook table might look like before any data are entered:
 
-![Example of a data table before filling in any information other than the column names.](img/excel2.png){#fig-exceltwo .lightbox}
+![Example of a data table before any information other than the column names has been filled in.](img/excel2.png){#fig-exceltwo .lightbox}
 
-Then, we can fill in the values for the table:
+Then we can fill in the values for the table:
 
-![Example of a small cookbook dataset stored in a tidy format in Excel.](img/excel3.png){#fig-excelthree .lightbox}
+![Example of a small cookbook dataset, stored in a tidy format in Excel.](img/excel3.png){#fig-excelthree .lightbox}
 
-If we need to include explanatory notes for some of the data, we avoid
-abandoning the rectangular data format. Instead, we include an extra column of
-notes. For example, we explain that one of our books is out of print in the
-notes column shown below. In our example table, the number of pages and weight
-of one book is missing because it is out of print. In order to indicate this,
-the corresponding cell is blank. Blank values are the only cross-software way
-to indicate missing values in a consistent way.
+If we need to include explanatory notes for some data, we avoid abandoning the rectangular data format; instead, we add an extra notes column. For example, we note that one book is out of print in the notes column shown below. In the example table, the number of pages and the weight of that book are missing because it is out of print. To indicate this, the corresponding cells are left blank. Blank values are the only cross-software way to represent missing values consistently.
 
-![Example of a small cookbook dataset stored in a tidy format in Excel. Here we add explanatory notes in a new column.](img/excel4.png){#fig-excelfour .lightbox}
+![Example of a small cookbook dataset stored in a tidy format in Excel. Here, we've added explanatory notes in a new column.](img/excel4.png){#fig-excelfour .lightbox}
 
-Now, let's consider the dataset of cookbook authors. Below is an example of what
-the table might look like. Notice that it has a primary key from the books
-tables to the authors table.
+Now let's consider the dataset of cookbook authors. Below is an example of what the table might look like. Note that the authors table's primary key is referenced by the books table.
 
-![A small dataset showing properties of cookbook authors using a tidy format in Excel.](img/excel5.png){#fig-excelfive .lightbox}
+![A small dataset in tidy format showing properties of cookbook authors in Excel.](img/excel5.png){#fig-excelfive .lightbox}
 
-Finally, here is an example of the data dictionary that we could put together
-to describe the data:
+Finally, here is an example of a data dictionary we could use to describe the dataset:
 
-![Example of a data dictionary from the cookbook authors dataset.](img/excel6.png){#fig-excelsix .lightbox}
+![Example of a data dictionary from the Cookbook Authors dataset.](img/excel6.png){#fig-excelsix .lightbox}
 
-Above, we have described the data dictionary as a tabular dataset. It is also
-possible to do this in a less structured way depending on how much information
-is required.
+Above, we described the data dictionary as a tabular dataset. It is also possible to present it in a less structured way, depending on how much information is required.
 
 ## Extensions
 
-We have provided a consolidation of the information from the research papers
-mentioned in the introduction, with a focus on the issues that are of 
-particular concern for humanities data collection. The first place to go
-for more information would be those same papers: Hadley Wickham's "Tidy Data"
-[@ch02:hadley2014tidy]; 
-Karl Broman and Kara Woo's "Data Organization in Spreadsheets" [@ch02:broman2018data];
-and Catherine D'Iganzio and Lauren Klein's *Data Feminism* [@klein2020feminism].
-Another source for thinking about data dictionaries, data documentation, and
-data publishing is the "Datasheets for Datasets" paper [@gebru2021datasheets].
-While the paper focuses on predictive modeling, it provides several good examples
-of the kinds of documentation that are needed when publishing large datasets and
-has a good critical lens on how choices during the data collection phase have 
-fundamental impacts on the ultimate data analyses that can and will be performed.
+We have provided a consolidation of the information from the research papers mentioned in the introduction, focusing on issues of particular concern for humanities data collection. The first places to look for more information are the papers mentioned above: Hadley Wickham's "Tidy Data" [@ch02:hadley2014tidy], Karl Broman and Kara Woo's "Data Organization in Spreadsheets" [@ch02:broman2018data], and Catherine D'Ignazio and Lauren Klein's *Data Feminism* [@klein2020feminism]. Another source for thinking about data dictionaries, data documentation, and data publishing is the "Datasheets for Datasets" paper [@gebru2021datasheets]. While the paper focuses on predictive modeling, it offers useful examples of the documentation needed when publishing large datasets and provides a critical lens on how choices made during data collection fundamentally affect subsequent data analyses.
 
-The kinds of data that need to be collected and how to collect them ultimately
-depend on one's underlying research questions. The process of going from a
-research question to a quantitative framework is outside the scope of our text,
-but is a very important aspect to carefully consider when working with data to
-address research questions in the humanities. There are many good guides to
-research design, though the majority focus on either scientific, hypothesis-driven
-quantitative designs or purely qualitative data collection. We can recommend
-a few sources that sit at the intersection of these that may be of interest. 
-Content analysis is a common social technique used across a variety of fields.
-It often mixes qualitative questions with quantitative data, and therefore is
-a good place to find research design advice for humanities data analysis
-[@schreier2012qualitative] [@neuendorf2017content] [@krippendorff2018content].
-Similarly, corpus linguistics sits at the boundary of the humanities and social
-sciences and offers many resources for best practices [@paquot2021practical].
-Corpus linguistics often works with both textual and sound data, lending it to
-develop specific techniques for working with the kinds of rich, multimodal
-datasets that will be considered in the following chapters. Finally, sociology is
-another field that mixes humanistic questions with quantitative data, providing an
-additional source of references for good research design [@bernard2017research].
-While each of these references have domain-specific elements, many of the general
-principles can be extended to other domains.
+The kinds of data that need to be collected and how to collect them ultimately depend on one's underlying research questions. The process of translating a research question into a quantitative framework is outside the scope of this text, but it is an important consideration when working with data to address research questions in the humanities. There are many good guides to research design, though the majority focus on either scientific, hypothesis-driven quantitative designs or purely qualitative data collection. We recommend a few sources that sit at the intersection of these approaches.
 
-Finally, notice that we have not started the book with data collection
-even though collecting data is most often the first step in data analysis.
-We saved this until the last core chapter because understanding how to collect
-and store data often goes hand-in-hand with understanding how to visualize,
-organize, and restructure it. A deeper understanding of how to collect data,
-particularly data that has complex components such as text, networks, and images,
-will arise as we work through the remaining chapters.
+Content analysis is a common social-science technique used across fields. It often mixes qualitative questions with quantitative data, making it a good source of research-design advice for humanities data analysis [@schreier2012qualitative] [@neuendorf2017content] [@krippendorff2018content]. Similarly, corpus linguistics sits at the boundary of the humanities and the social sciences and offers many resources on best practices [@paquot2021practical]. Corpus linguistics often works with both textual and audio data and has developed specific techniques for working with the rich, multimodal datasets considered in the following chapters. Finally, sociology is another field that mixes humanistic questions with quantitative data, providing additional references on research design [@bernard2017research]. Although these references include domain-specific elements, many general principles can be extended to other domains.
+
+Finally, notice that we did not start the book with data collection, even though collecting data is most often the first step in data analysis. We saved this until the last core chapter because understanding how to collect and store data often goes hand in hand with understanding how to visualize, organize, and restructure it. A deeper understanding of how to collect data—particularly data with complex components such as text, networks, and images—will develop as we work through the remaining chapters.
 
 ## References {-}
